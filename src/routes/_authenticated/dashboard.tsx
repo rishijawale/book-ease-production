@@ -7,7 +7,9 @@ import { PaymentDialog } from "@/components/payment-dialog";
 import { BookingDialog } from "@/components/booking-dialog";
 import { ClientDialog } from "./clients";
 import { Badge } from "@/components/ui/badge";
+import { PlanBanner } from "@/components/plan-banner";
 import { useProfile } from "@/hooks/use-profile";
+import { useEntitlements } from "@/hooks/use-entitlements";
 import { inr, formatDate, formatTime } from "@/lib/format";
 import { advanceSplit, advanceStatus, bookingBalance, bookingTotals, artistDateKey } from "@/lib/booking-rules";
 import { toast } from "sonner";
@@ -30,6 +32,7 @@ import {
   ChevronDown,
   Copy,
   ExternalLink,
+  Lock,
 } from "lucide-react";
 
 type Entry = Pick<
@@ -244,6 +247,8 @@ function Earnings({ bookings, today }: { bookings: Entry[]; today: Date }) {
 
 function Dashboard() {
   const { data: prof } = useProfile();
+  const { data: entitlement } = useEntitlements();
+  const canUsePublicPage = entitlement ? entitlement.has_solo_access : true;
   const profile = prof?.profile,
     userId = prof?.user.id;
   const [now, tick] = useState(() => new Date());
@@ -440,6 +445,7 @@ function Dashboard() {
               <ChevronDown />
             </button>
           </header>
+          <PlanBanner />
           {isError && (
             <div role="alert">
               Your overview could not load.{" "}
@@ -611,7 +617,7 @@ function Dashboard() {
             </>
           )}
           <div className="share">
-            {publicUrl ? (
+            {publicUrl && canUsePublicPage ? (
               <>
                 <a href={publicUrl} target="_blank" rel="noreferrer">
                   Booking page <ExternalLink />
@@ -620,6 +626,10 @@ function Dashboard() {
                   <Copy /> Copy link
                 </button>
               </>
+            ) : publicUrl ? (
+              <Link to="/pricing">
+                Booking page · Solo <Lock />
+              </Link>
             ) : (
               <Link to="/settings">Set up booking link</Link>
             )}

@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "deploy": "cf deploy",
     "lint": "eslint .",
-    "test": "node --test tests/booking-rules.test.mjs tests/booking-database.test.mjs",
+    "test": "node --test tests/booking-rules.test.mjs tests/booking-database.test.mjs tests/subscription-database.test.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {

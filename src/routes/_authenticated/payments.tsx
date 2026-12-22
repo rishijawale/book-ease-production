@@ -2,14 +2,15 @@ import { PaymentDialog } from "@/components/payment-dialog";
 import { useState } from "react";
 import { currentUserId } from "@/lib/current-user";
 import type { Tables } from "@/integrations/supabase/types";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useEntitlements } from "@/hooks/use-entitlements";
 import { inr, formatDate } from "@/lib/format";
-import { Download, TrendingUp, Wallet, Clock } from "lucide-react";
+import { Download, TrendingUp, Wallet, Clock, Lock, Sparkles } from "lucide-react";
 import { bookingBalance, bookingTotals, localDateKey } from "@/lib/booking-rules";
 import { QueryFeedback } from "@/components/query-feedback";
 import { StatusBadge } from "./dashboard";
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/payments")({
 
 function PaymentsPage() {
   const [payment, setPayment] = useState<Tables<"bookings"> | null>(null);
+  const { data: entitlement } = useEntitlements();
+  const canUseSolo = entitlement ? entitlement.has_solo_access : true;
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["payments-bookings"],
     queryFn: async () => {
@@ -51,6 +54,7 @@ function PaymentsPage() {
   const totals = bookingTotals(data ?? []);
 
   const exportCsv = () => {
+    if (!canUseSolo) return;
     const rows = [
       ["Date", "Client", "Service", "Amount", "Paid", "Balance", "Status"],
       ...(data ?? []).map((b: Tables<"bookings">) => [
@@ -87,10 +91,34 @@ function PaymentsPage() {
     <AppShell title="Payments">
       {payment && <PaymentDialog booking={payment} close={() => setPayment(null)} />}
       <QueryFeedback loading={isLoading} error={isError} retry={() => refetch()} />
+      {!canUseSolo && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">
+          <p>
+            <span className="font-semibold">Advance tracking and CSV export are part of Solo.</span>{" "}
+            <span className="text-muted-foreground">
+              Upgrade to record payments, track balances and export your bookings.
+            </span>
+          </p>
+          <Link
+            to="/pricing"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
+          >
+            <Sparkles className="h-3.5 w-3.5" /> Upgrade to Solo
+          </Link>
+        </div>
+      )}
       <div className="mb-6 flex justify-end">
-        <Button variant="outline" onClick={exportCsv} disabled={isLoading || isError}>
-          <Download className="mr-1.5 h-4 w-4" /> Export CSV
-        </Button>
+        {canUseSolo ? (
+          <Button variant="outline" onClick={exportCsv} disabled={isLoading || isError}>
+            <Download className="mr-1.5 h-4 w-4" /> Export CSV
+          </Button>
+        ) : (
+          <Button variant="outline" asChild>
+            <Link to="/pricing" title="CSV export is available on Solo">
+              <Lock className="mr-1.5 h-4 w-4" /> Export CSV · Solo
+            </Link>
+          </Button>
+        )}
       </div>
 
       <div className="payment-tiles grid gap-4 sm:grid-cols-3">
@@ -130,15 +158,23 @@ function PaymentsPage() {
                   <td className="p-3 text-muted-foreground">{formatDate(b.booking_date)}</td>
                   <td className="p-3 font-medium">
                     {b.client_name}
-                    {bookingBalance(b) > 0 && (
-                      <button
-                        type="button"
-                        className="block mt-1 text-xs text-primary underline"
-                        onClick={() => setPayment(b)}
-                      >
-                        Record payment
-                      </button>
-                    )}
+                    {bookingBalance(b) > 0 &&
+                      (canUseSolo ? (
+                        <button
+                          type="button"
+                          className="block mt-1 text-xs text-primary underline"
+                          onClick={() => setPayment(b)}
+                        >
+                          Record payment
+                        </button>
+                      ) : (
+                        <Link
+                          to="/pricing"
+                          className="mt-1 block text-xs text-primary underline"
+                        >
+                          Upgrade to record payments
+                        </Link>
+                      ))}
                   </td>
                   <td className="p-3">{b.service_name}</td>
                   <td className="p-3 text-right">{inr(b.amount)}</td>

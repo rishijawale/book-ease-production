@@ -41,3 +41,75 @@ handoff snapshot.
 - **Follow-ups / notes:** In-app brand mark still uses the Lucide `Flower2` icon;
   not changed in this pass. Browsers may cache the old favicon until a hard
   refresh.
+
+## 2026-12-22 - Cashfree subscriptions, 2-day free trial and Solo/Free plans
+
+- **What changed:**
+  - Added migration `supabase/migrations/20261222120000_subscriptions_billing.sql`
+    with `plans`, `subscriptions`, `billing_orders`, `billing_events`, owner RLS,
+    one-time 2-day trial on signup (no mandate) with backfill for existing users,
+    entitlement resolution (`free` / `trial` / `solo`), free-plan enforcement
+    (5 new bookings per IST calendar month, Solo-only advance tracking, WhatsApp
+    and public booking page), and service-role RPCs for checkout records,
+    activation, charges, failures, status sync, cancellation and deduplicated
+    webhook handling. Seeded Solo Monthly (₹399 / 30 days) and Solo Yearly
+    (₹3,999 / year) plans.
+  - Added Supabase Edge Functions `billing` (user-authenticated `subscribe`,
+    `sync`, `cancel`; Cashfree hosted subscription checkout; best-effort stale
+    mandate cleanup; return URL `/billing/return`) and `billing-webhook`
+    (HMAC SHA-256 signature verification with 10-minute timestamp window,
+    deterministic event keys and idempotent DB processing). Configured both in
+    `supabase/config.toml`. Added a `p_from_sync` flag to
+    `billing_update_subscription_status` so status refreshes do not advance the
+    webhook watermark.
+  - Rebuilt `/pricing` as a real Free/Solo page with monthly/yearly toggle,
+    trial messaging, auth-aware CTA and Cashfree checkout launch. Added
+    `/billing/return` confirmation page.
+  - Added `src/lib/billing.ts`, `src/hooks/use-entitlements.ts`,
+    `PlanBanner` and `BillingSettingsCard` (Settings -> Billing with plan,
+    trial, renewal, payment issue, refresh and cancel-at-period-end actions).
+  - Gated Solo features in the app: public booking links and dashboard share
+    controls, booking dialog free monthly cap and advance field, payment dialog
+    and payments page CSV export / record payment, WhatsApp messages on
+    bookings, WhatsApp reminders setting, and the public `/a/$slug` page now
+    shows a paused state when the artist lacks Solo access.
+  - Updated Supabase TypeScript types and added PGlite lifecycle tests in
+    `tests/subscription-database.test.mjs`; included them in `npm test`.
+- **Why:** User requested a real auto-renewing Cashfree subscription model
+  (2-day free trial without a mandate, Solo monthly/yearly, limited Free plan
+  after trial/lapse/cancel) and a redesigned pricing page.
+- **Files touched:** `supabase/migrations/20261222120000_subscriptions_billing.sql`
+  (new), `supabase/functions/billing/index.ts` (new),
+  `supabase/functions/billing-webhook/index.ts` (new), `supabase/config.toml`,
+  `tests/subscription-database.test.mjs` (new), `package.json`,
+  `src/integrations/supabase/types.ts`, `src/lib/billing.ts` (new),
+  `src/hooks/use-entitlements.ts` (new), `src/components/plan-banner.tsx` (new),
+  `src/components/billing-settings-card.tsx` (new),
+  `src/routes/pricing.tsx`, `src/routes/billing.return.tsx` (new),
+  `src/routes/routeTree.gen.ts`, `src/routes/_authenticated/settings.tsx`,
+  `src/routes/_authenticated/dashboard.tsx`,
+  `src/routes/_authenticated/payments.tsx`,
+  `src/routes/_authenticated/bookings.tsx`, `src/routes/a.$slug.tsx`,
+  `src/components/app-shell.tsx`, `src/components/booking-dialog.tsx`,
+  `src/components/payment-dialog.tsx`, `opencode.md`.
+- **Verification:** `npm test` - 38/38 pass (including 9 subscription lifecycle
+  tests); `npx tsc --noEmit` - pass; `npm run build` - pass and route tree
+  regenerated. Live Cashfree checkout/webhook was not exercised because the
+  migration, Edge Functions and Cashfree credentials must be configured in
+  Supabase/Cashfree first.
+- **Follow-ups / notes:**
+  - Apply the migration and deploy `billing` and `billing-webhook` through the
+    Supabase Dashboard or Supabase CLI; pushes to `main` only deploy the
+    Cloudflare frontend.
+  - Set Edge Function secrets (names only): `CASHFREE_CLIENT_ID`,
+    `CASHFREE_CLIENT_SECRET`, `CASHFREE_ENV` (`sandbox` or `production`) and
+    `CASHFREE_SUBSCRIPTION_WEBHOOK_SECRET` (the webhook also accepts
+    `CASHFREE_WEBHOOK_SECRET` as a fallback). Use sandbox keys first and test
+    UPI Autopay / card / eNACH mandate authorisation and the first debit.
+  - Configure the Cashfree webhook URL
+    `https://hmodfneztkgodqqkrkdh.supabase.co/functions/v1/billing-webhook`
+    and whitelist the production/local domains as needed for hosted checkout.
+  - The trial is one-time per account; existing accounts were backfilled with a
+    2-day trial from migration time. If a user abandons checkout, their local
+    subscription stays `pending` until retried, cancelled or expired.
+  - `context.md` remains untracked local handoff context and was not committed.

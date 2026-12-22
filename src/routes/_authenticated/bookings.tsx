@@ -1,6 +1,6 @@
 import { Portrait, portraitIndex } from "@/components/studio-portrait";
 import type { Tables } from "@/integrations/supabase/types";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
@@ -20,10 +20,11 @@ import { advanceSplit, advanceStatus, bookingBalance, normalizePhone } from "@/l
 import { QueryFeedback } from "@/components/query-feedback";
 import { StatusBadge } from "./dashboard";
 import { formatDate, formatTime, inr } from "@/lib/format";
-import { Plus, Search, MessageCircle, Phone } from "lucide-react";
+import { Plus, Search, MessageCircle, Phone, Lock } from "lucide-react";
 import { bookingMessageLabels, type BookingMessageKind } from "@/lib/booking-messages";
 import { waLink, waConfirmation, waReminder, waPaymentReminder, waThankYou } from "@/lib/whatsapp";
 import { useProfile } from "@/hooks/use-profile";
+import { useEntitlements } from "@/hooks/use-entitlements";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,6 +52,8 @@ function BookingsPage() {
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<Tables<"bookings"> | null>(null);
   const { data: prof } = useProfile();
+  const { data: entitlement } = useEntitlements();
+  const canUseSolo = entitlement ? entitlement.has_solo_access : true;
   const {
     data: bookings,
     isLoading,
@@ -182,39 +185,52 @@ function BookingsPage() {
                           <Phone className="h-4 w-4" /> Call
                         </Button>
                       )}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={!hasPhone || !prof?.profile}
-                            aria-label={`WhatsApp ${b.client_name}`}
-                          >
-                            <MessageCircle className="h-4 w-4" /> WhatsApp
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <div className="px-2 py-1.5 text-xs font-medium text-primary">
-                            Open in WhatsApp
-                          </div>
-                          {(Object.keys(bookingMessageLabels) as BookingMessageKind[]).map(
-                            (kind) => (
-                              <DropdownMenuItem key={kind} asChild>
-                                <a
-                                  href={waLink(phone, messages[kind](b, prof?.profile ?? {}))}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  {bookingMessageLabels[kind]}
-                                </a>
-                              </DropdownMenuItem>
-                            ),
-                          )}
-                          <div className="max-w-64 px-2 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                            Review the prepared message in WhatsApp, then send it yourself.
-                          </div>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      {canUseSolo ? (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={!hasPhone || !prof?.profile}
+                              aria-label={`WhatsApp ${b.client_name}`}
+                            >
+                              <MessageCircle className="h-4 w-4" /> WhatsApp
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <div className="px-2 py-1.5 text-xs font-medium text-primary">
+                              Open in WhatsApp
+                            </div>
+                            {(Object.keys(bookingMessageLabels) as BookingMessageKind[]).map(
+                              (kind) => (
+                                <DropdownMenuItem key={kind} asChild>
+                                  <a
+                                    href={waLink(phone, messages[kind](b, prof?.profile ?? {}))}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {bookingMessageLabels[kind]}
+                                  </a>
+                                </DropdownMenuItem>
+                              ),
+                            )}
+                            <div className="max-w-64 px-2 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                              Review the prepared message in WhatsApp, then send it yourself.
+                            </div>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          asChild
+                          title="WhatsApp messages are available on Solo"
+                        >
+                          <Link to="/pricing" aria-label={`WhatsApp ${b.client_name} — Solo feature`}>
+                            <Lock className="h-4 w-4" /> WhatsApp
+                          </Link>
+                        </Button>
+                      )}
                       {!hasPhone && (
                         <p className="w-full text-xs text-muted-foreground">
                           Edit booking to add a valid mobile number.

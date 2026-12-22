@@ -1,56 +1,125 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Check, Flower2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Check, Flower2, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
+import { useEntitlements } from "@/hooks/use-entitlements";
+import {
+  BillingError,
+  PLAN_PRICES,
+  billingErrorMessage,
+  billingRequest,
+  openCashfreeCheckout,
+  planLabel,
+  trialRemainingLabel,
+  type CheckoutResponse,
+  type PlanId,
+} from "@/lib/billing";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Subscription pricing — BookEase" },
+      { title: "Pricing — BookEase" },
       {
         name: "description",
-        content: "Compare sample BookEase plans for independent makeup and mehendi artists.",
+        content:
+          "Start a 2-day free trial of BookEase with no mandate, then choose Solo at ₹399 every 30 days or ₹3,999 a year.",
+      },
+      { property: "og:title", content: "Pricing — BookEase" },
+      {
+        property: "og:description",
+        content:
+          "2-day free trial, then Solo at ₹399/30 days or ₹3,999/year. Secure auto-renewing payments via Cashfree.",
       },
     ],
   }),
   component: Pricing,
 });
 
-const plans = [
-  {
-    name: "Free",
-    monthly: 0,
-    description: "For your first few clients",
-    features: ["5 bookings per month", "Appointment calendar", "Client directory"],
-  },
-  {
-    name: "Solo",
-    monthly: 299,
-    description: "For a full bridal season",
-    features: [
-      "Everything in Free",
-      "Unlimited bookings",
-      "Public booking page",
-      "Advance and balance tracking",
-    ],
-  },
-  {
-    name: "Studio",
-    monthly: 599,
-    description: "For artists working together",
-    features: [
-      "Everything in Solo",
-      "Up to 5 team members",
-      "Shared team calendar",
-      "Priority support",
-    ],
-  },
+const freeFeatures = [
+  "5 new bookings per calendar month",
+  "Appointment calendar",
+  "Client directory",
+];
+
+const soloFeatures = [
+  "Everything in Free",
+  "Unlimited bookings",
+  "Public booking page",
+  "Advance and balance tracking",
+  "WhatsApp reminders",
+  "CSV export",
 ];
 
 function Pricing() {
   const [annual, setAnnual] = useState(false);
-  const { data: account } = useProfile();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { data: account, isPending: accountPending } = useProfile();
+  const { data: ent } = useEntitlements();
+  const [checkoutPlan, setCheckoutPlan] = useState<PlanId | null>(null);
+  const planId: PlanId = annual ? "solo_yearly" : "solo_monthly";
+  const price = PLAN_PRICES[planId];
+  const signedIn = !!account?.user;
+  const onboarded = !!account?.profile?.onboarded;
+  const soloActive = ent?.plan === "solo";
+
+  const subscribe = async () => {
+    if (accountPending || checkoutPlan) return;
+    if (!signedIn) {
+      navigate({ to: "/auth", search: { mode: "signup" } });
+      return;
+    }
+    if (!onboarded) {
+      navigate({ to: "/onboarding" });
+      return;
+    }
+    if (soloActive) {
+      navigate({ to: "/settings" });
+      return;
+    }
+    setCheckoutPlan(planId);
+    try {
+      const response = await billingRequest<CheckoutResponse>("subscribe", { plan_id: planId });
+      await openCashfreeCheckout(response.subs_session_id, response.cashfree_mode);
+    } catch (error) {
+      if (error instanceof BillingError && error.code === "subscription_active") {
+        await qc.invalidateQueries({ queryKey: ["entitlement"] });
+        toast.error(error.message);
+        navigate({ to: "/settings" });
+      } else {
+        toast.error(billingErrorMessage(error));
+      }
+    } finally {
+      setCheckoutPlan(null);
+    }
+  };
+
+  const soloButtonLabel = () => {
+    if (accountPending) return "Loading…";
+    if (!signedIn) return "Start 2-day free trial";
+    if (!onboarded) return "Finish setup";
+    if (soloActive) return "Manage Solo billing";
+    if (checkoutPlan === planId) return "Opening Cashfree…";
+    if (ent?.status === "pending") return "Continue to payment";
+    return annual ? "Get Solo Yearly" : "Get Solo Monthly";
+  };
+
+  const statusLine = (() => {
+    if (!signedIn || !ent) return null;
+    if (ent.plan === "solo") {
+      return `You're on ${planLabel(ent.paid_plan_id) || "Solo"}${ent.cancel_at_period_end ? " (cancelling at period end)" : ""}.`;
+    }
+    if (ent.plan === "trial") {
+      const remaining = trialRemainingLabel(ent.trial_ends_at);
+      return `You're on your 2-day free trial${remaining ? ` · ${remaining}` : ""}.`;
+    }
+    const remaining = ent.bookings_remaining ?? Math.max(0, 5 - ent.bookings_used_this_month);
+    return `You're on the Free plan · ${remaining} of ${ent.booking_limit ?? 5} new bookings left this month.`;
+  })();
+
   return (
     <div className="studio-public min-h-screen bg-gradient-hero">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
@@ -60,20 +129,41 @@ function Pricing() {
           </span>
           BookEase
         </Link>
-        <Link to="/" className="flex items-center gap-2 text-sm hover:underline">
-          <ArrowLeft className="size-4" />
-          Home
-        </Link>
+        <div className="flex items-center gap-4 text-sm">
+          {signedIn ? (
+            <Link to={onboarded ? "/dashboard" : "/onboarding"} className="hover:underline">
+              {onboarded ? "Dashboard" : "Finish setup"}
+            </Link>
+          ) : (
+            <>
+              <Link to="/auth" className="hover:underline">
+                Sign in
+              </Link>
+              <Link to="/" className="flex items-center gap-2 hover:underline">
+                <ArrowLeft className="size-4" />
+                Home
+              </Link>
+            </>
+          )}
+        </div>
       </header>
       <main className="mx-auto max-w-5xl px-5 pt-8 pb-16 sm:pt-14">
         <div className="text-center">
+          <div className="mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-card px-3.5 py-1.5 text-xs font-medium text-primary shadow-soft">
+            <Sparkles className="h-3.5 w-3.5" /> 2-day free trial · no mandate needed to start
+          </div>
           <h1 className="text-5xl font-normal tracking-tight sm:text-6xl">
-            Studio plans &amp; pricing
+            Simple plans for your studio
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Demo pricing only. These sample rates and features won’t affect your account. No
-            payments will be taken.
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Every account starts with a 2-day free trial and full Solo access. Subscribe when
+            you're ready — or continue on the limited Free plan after your trial ends.
           </p>
+          {statusLine && (
+            <p className="mx-auto mt-4 max-w-xl rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium text-foreground">
+              {statusLine}
+            </p>
+          )}
           <div
             role="group"
             aria-label="Billing period"
@@ -92,54 +182,121 @@ function Pricing() {
             ))}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Get two months free with yearly billing
+            Solo Monthly is ₹399 every 30 days · Solo Yearly is ₹3,999 — save ₹789 a year
           </p>
         </div>
-        <div className="mt-9 grid gap-4 md:grid-cols-3" aria-live="polite">
-          {plans.map((plan) => (
-            <article
-              key={plan.name}
-              className={`plan-entry rounded-2xl border p-6 shadow-soft lg:p-8 ${plan.name === "Solo" ? "bridal-plan border-primary bg-primary text-primary-foreground" : "bg-card text-card-foreground"}`}
-            >
-              <h2 className="text-3xl font-normal">{plan.name}</h2>
-              <p className="mt-1 text-sm opacity-80">{plan.description}</p>
-              <p className="my-7 flex flex-wrap items-baseline gap-2">
-                <span className="text-4xl font-semibold tracking-tight">
-                  ₹{(plan.monthly * (annual ? 10 : 1)).toLocaleString("en-IN")}
-                </span>
-                <span className="text-sm opacity-80">/ {annual ? "year" : "month"}</span>
-              </p>
-              <ul className="space-y-3 border-t border-current/20 pt-6 text-sm">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex gap-2">
-                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          {account?.user ? (
-            <Button asChild>
-              <Link to={account.profile?.onboarded ? "/dashboard" : "/onboarding"}>
-                {account.profile?.onboarded ? "Open dashboard" : "Finish setup"}
-              </Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild size="lg">
-                <Link to="/auth" search={{ mode: "signup" }}>
-                  Start free
-                </Link>
+
+        <div className="mt-9 grid gap-4 md:grid-cols-2" aria-live="polite">
+          <article className="plan-entry rounded-2xl border bg-card p-6 text-card-foreground shadow-soft lg:p-8">
+            <h2 className="text-3xl font-normal">Free</h2>
+            <p className="mt-1 text-sm opacity-80">After your trial or subscription ends</p>
+            <p className="my-7 flex flex-wrap items-baseline gap-2">
+              <span className="text-4xl font-semibold tracking-tight">₹0</span>
+              <span className="text-sm opacity-80">forever</span>
+            </p>
+            <ul className="space-y-3 border-t border-current/20 pt-6 text-sm">
+              {freeFeatures.map((feature) => (
+                <li key={feature} className="flex gap-2">
+                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-xs text-muted-foreground">
+              A limited plan to keep your calendar and client directory. New bookings reset on the
+              1st of each month (IST).
+            </p>
+            <div className="mt-5">
+              {accountPending ? (
+                <Button variant="outline" className="w-full" disabled>
+                  Loading…
+                </Button>
+              ) : signedIn ? (
+                <Button asChild variant="outline" className="w-full">
+                  <Link to={onboarded ? "/dashboard" : "/onboarding"}>
+                    {onboarded ? "Open dashboard" : "Finish setup"}
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild variant="outline" className="w-full">
+                  <Link to="/auth" search={{ mode: "signup" }}>
+                    Start 2-day free trial
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </article>
+
+          <article className="plan-entry bridal-plan rounded-2xl border border-primary bg-primary p-6 text-primary-foreground shadow-soft lg:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-3xl font-normal">Solo</h2>
+              <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide">
+                2-DAY FREE TRIAL INCLUDED
+              </span>
+            </div>
+            <p className="mt-1 text-sm opacity-80">For a full bridal season</p>
+            <p className="my-7 flex flex-wrap items-baseline gap-2">
+              <span className="text-4xl font-semibold tracking-tight">{price.label}</span>
+              <span className="text-sm opacity-80">/ {price.cadence}</span>
+            </p>
+            <p className="-mt-5 mb-5 text-xs opacity-80">
+              {annual
+                ? "Billed once a year · auto-renews until cancelled"
+                : "Auto-renews every 30 days until cancelled"}
+            </p>
+            <ul className="space-y-3 border-t border-current/20 pt-6 text-sm">
+              {soloFeatures.map((feature) => (
+                <li key={feature} className="flex gap-2">
+                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-xs opacity-80">
+              Your 2-day free trial starts at signup with no mandate. When you subscribe, Cashfree
+              sets up a secure auto-pay mandate (UPI Autopay, card or eNACH) and your first debit
+              happens after authorisation — usually 1–4 business days.
+            </p>
+            <div className="mt-5">
+              <Button
+                onClick={subscribe}
+                disabled={accountPending || checkoutPlan !== null}
+                className="w-full bg-white text-primary hover:bg-white/90"
+              >
+                {soloButtonLabel()}
               </Button>
-              <Button asChild variant="outline">
-                <Link to="/auth">Sign in</Link>
-              </Button>
-            </>
-          )}
+            </div>
+          </article>
         </div>
+
+        <section className="mt-10 grid gap-4 rounded-2xl border border-border bg-card/70 p-6 text-sm sm:grid-cols-3">
+          <div>
+            <h2 className="font-display text-xl">1. Try everything free</h2>
+            <p className="mt-1.5 text-muted-foreground">
+              Your 2-day trial starts automatically at signup with full Solo access. No card details
+              or mandate are needed during the trial.
+            </p>
+          </div>
+          <div>
+            <h2 className="font-display text-xl">2. Subscribe when ready</h2>
+            <p className="mt-1.5 text-muted-foreground">
+              Choose Monthly or Yearly. Cashfree authorises a secure mandate, then bills
+              automatically at the end of each period.
+            </p>
+          </div>
+          <div>
+            <h2 className="font-display text-xl">3. Cancel anytime</h2>
+            <p className="mt-1.5 text-muted-foreground">
+              Cancel from Settings → Billing and keep Solo until the end of your current period. If
+              your trial or subscription ends, you move to the Free plan.
+            </p>
+          </div>
+        </section>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Prices in Indian Rupees. Payments are processed by Cashfree. The 2-day free trial is
+          available once per account.
+        </p>
       </main>
     </div>
   );

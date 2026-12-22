@@ -48,6 +48,15 @@ export const Route = createFileRoute("/a/$slug")({
       .maybeSingle();
     if (error) throw error;
     if (!profile || !profile.onboarded) throw notFound();
+    const { data: statusData, error: statusError } = await supabase.rpc(
+      "get_public_booking_page_status",
+      { p_slug: params.slug },
+    );
+    if (statusError) throw statusError;
+    const status = (statusData ?? {}) as { available?: boolean; reason?: string | null };
+    if (status.reason === "not_found") throw notFound();
+    const bookingPageActive = !!status.available;
+    if (!bookingPageActive) return { profile, services: [], bookingPageActive };
     const { data: services, error: servicesError } = await supabase
       .from("services")
       .select("*")
@@ -55,7 +64,7 @@ export const Route = createFileRoute("/a/$slug")({
       .eq("active", true)
       .order("price_inr");
     if (servicesError) throw servicesError;
-    return { profile, services: services ?? [] };
+    return { profile, services: services ?? [], bookingPageActive };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -94,6 +103,74 @@ export const Route = createFileRoute("/a/$slug")({
 });
 
 function PublicPage() {
+  const { bookingPageActive } = Route.useLoaderData();
+  if (!bookingPageActive) return <PausedBookingPage />;
+  return <ActiveBookingPage />;
+}
+
+function PausedBookingPage() {
+  const { profile } = Route.useLoaderData();
+  return (
+    <div className="artist-booking studio-public min-h-screen bg-background">
+      <header className="artist-cover studio-wine">
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center px-6 py-9 text-center sm:py-12">
+          <Avatar className="size-24 border-4 border-[#fff9f0] shadow-lg ring-1 ring-[#f2d3ab] sm:size-28">
+            <AvatarImage
+              src={profile.profile_photo_url ?? undefined}
+              alt=""
+              className="object-cover"
+            />
+            <AvatarFallback className="bg-[#f6e3cc] font-display text-5xl text-[#661d3c]">
+              {(profile.business_name || profile.owner_name)?.[0] || <Sparkles />}
+            </AvatarFallback>
+          </Avatar>
+          <h1 className="mt-4 max-w-full text-4xl tracking-tight sm:text-6xl">
+            {profile.business_name || profile.owner_name || "Your artist"}
+          </h1>
+          {profile.city && (
+            <div className="mt-3 flex max-w-full flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-[#f5dabc]">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={15} /> {profile.city}
+              </span>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="mx-auto grid min-h-[45vh] max-w-xl place-items-center px-4 py-12 text-center">
+        <Card className="w-full rounded-3xl border-border p-6 shadow-elegant sm:p-10">
+          <Sparkles className="mx-auto h-8 w-8 text-primary" />
+          <h2 className="mt-3 font-display text-3xl">Online booking is paused</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {profile.business_name || profile.owner_name || "This artist"} isn't accepting online
+            booking requests right now.{" "}
+            {profile.instagram
+              ? "You can reach out on Instagram."
+              : "Please contact them directly to book an appointment."}
+          </p>
+          {profile.instagram && (
+            <Button asChild className="mt-5 bg-gradient-primary text-primary-foreground">
+              <a
+                href={"https://instagram.com/" + profile.instagram}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Instagram size={15} /> @{profile.instagram}
+              </a>
+            </Button>
+          )}
+        </Card>
+      </main>
+      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
+        Powered by{" "}
+        <Link to="/" className="text-primary hover:underline">
+          <Sparkles className="inline h-3 w-3" /> BookEase
+        </Link>
+      </footer>
+    </div>
+  );
+}
+
+function ActiveBookingPage() {
   const { profile, services } = Route.useLoaderData();
   const [selected, setSelected] = useState<Tables<"services">[]>([]);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);

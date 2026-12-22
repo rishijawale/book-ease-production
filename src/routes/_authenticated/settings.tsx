@@ -1,6 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { BillingSettingsCard } from "@/components/billing-settings-card";
+import { useEntitlements } from "@/hooks/use-entitlements";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +40,8 @@ function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [savingReminders, setSavingReminders] = useState(false);
+  const { data: entitlement } = useEntitlements();
+  const canUseWhatsApp = entitlement ? entitlement.has_solo_access : true;
   const reminders = useQuery({
     queryKey: ["whatsapp-reminders-setting", data?.user?.id],
     enabled: !!data?.user?.id,
@@ -50,6 +54,7 @@ function SettingsPage() {
   });
 
   const changeReminders = async (enabled: boolean) => {
+    if (!canUseWhatsApp) return toast.error("WhatsApp reminders are available on Solo.");
     setSavingReminders(true);
     const { error } = await supabase.rpc("set_whatsapp_reminders", { p_enabled: enabled });
     setSavingReminders(false);
@@ -164,16 +169,27 @@ function SettingsPage() {
         </Card>
       </div>
 
+      <BillingSettingsCard />
+
       <Card className="studio-paper settings-section mt-6 p-5 sm:p-7">
         <h2 className="font-display text-2xl">WhatsApp appointment reminders</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Customers must opt in when booking. Eligible confirmed appointments receive reminders 24 hours and 2 hours before the start time once WhatsApp sending is available.
         </p>
+        {!canUseWhatsApp && (
+          <p className="mt-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+            WhatsApp reminders are part of Solo.{" "}
+            <Link to="/pricing" className="font-medium text-primary underline">
+              Upgrade to Solo
+            </Link>{" "}
+            to enable them.
+          </p>
+        )}
         <label className="mt-4 flex items-center gap-3 text-sm">
           <input
             type="checkbox"
             checked={reminders.data ?? false}
-            disabled={reminders.isPending || reminders.isError || savingReminders}
+            disabled={!canUseWhatsApp || reminders.isPending || reminders.isError || savingReminders}
             onChange={(e) => changeReminders(e.target.checked)}
             className="accent-primary"
           />

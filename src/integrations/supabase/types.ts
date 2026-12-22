@@ -14,6 +14,97 @@ export type Database = {
   }
   public: {
     Tables: {
+      billing_events: {
+        Row: {
+          cashfree_subscription_id: string | null
+          cf_payment_id: string | null
+          cf_subscription_id: string | null
+          created_at: string
+          event_key: string
+          event_type: string
+          id: string
+          payment_id: string | null
+          payload: Json
+          processed_at: string
+          result: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          cashfree_subscription_id?: string | null
+          cf_payment_id?: string | null
+          cf_subscription_id?: string | null
+          created_at?: string
+          event_key: string
+          event_type: string
+          id?: string
+          payment_id?: string | null
+          payload: Json
+          processed_at?: string
+          result?: Json | null
+        }
+        Update: {
+          cashfree_subscription_id?: string | null
+          cf_payment_id?: string | null
+          cf_subscription_id?: string | null
+          created_at?: string
+          event_key?: string
+          event_type?: string
+          id?: string
+          payment_id?: string | null
+          payload?: Json
+          processed_at?: string
+          result?: Json | null
+        }
+        Relationships: []
+      }
+      billing_orders: {
+        Row: {
+          amount_paise: number
+          cashfree_cf_subscription_id: string | null
+          cashfree_session_id: string | null
+          cashfree_subscription_id: string
+          created_at: string
+          id: string
+          plan_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          cashfree_cf_subscription_id?: string | null
+          cashfree_session_id?: string | null
+          cashfree_subscription_id: string
+          created_at?: string
+          id?: string
+          plan_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_paise?: number
+          cashfree_cf_subscription_id?: string | null
+          cashfree_session_id?: string | null
+          cashfree_subscription_id?: string
+          created_at?: string
+          id?: string
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_orders_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_services: {
         Row: {
           booking_id: string
@@ -245,6 +336,55 @@ export type Database = {
           },
         ]
       }
+      plans: {
+        Row: {
+          active: boolean
+          billing_interval: string
+          cashfree_plan_name: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          duration_days: number | null
+          features: Json
+          id: string
+          interval_count: number
+          name: string
+          price_paise: number
+          trial_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          billing_interval?: string
+          cashfree_plan_name?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_days?: number | null
+          features?: Json
+          id: string
+          interval_count?: number
+          name: string
+          price_paise?: number
+          trial_days?: number
+        }
+        Update: {
+          active?: boolean
+          billing_interval?: string
+          cashfree_plan_name?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_days?: number | null
+          features?: Json
+          id?: string
+          interval_count?: number
+          name?: string
+          price_paise?: number
+          trial_days?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null
@@ -305,6 +445,99 @@ export type Database = {
           working_hours?: Json | null
         }
         Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          activated_at: string | null
+          cancel_at_period_end: boolean
+          cancelled_at: string | null
+          cashfree_cf_subscription_id: string | null
+          cashfree_session_id: string | null
+          cashfree_subscription_id: string | null
+          cashfree_subscription_status: string | null
+          charges_applied: number
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          last_charge_payment_id: string | null
+          last_payment_at: string | null
+          last_payment_error: string | null
+          last_payment_failure_at: string | null
+          last_payment_id: string | null
+          last_status_event_at: string | null
+          next_charge_at: string | null
+          plan_id: string | null
+          status: string
+          trial_ends_at: string
+          trial_started_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          cancel_at_period_end?: boolean
+          cancelled_at?: string | null
+          cashfree_cf_subscription_id?: string | null
+          cashfree_session_id?: string | null
+          cashfree_subscription_id?: string | null
+          cashfree_subscription_status?: string | null
+          charges_applied?: number
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          last_charge_payment_id?: string | null
+          last_payment_at?: string | null
+          last_payment_error?: string | null
+          last_payment_failure_at?: string | null
+          last_payment_id?: string | null
+          last_status_event_at?: string | null
+          next_charge_at?: string | null
+          plan_id?: string | null
+          status?: string
+          trial_ends_at?: string
+          trial_started_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          cancel_at_period_end?: boolean
+          cancelled_at?: string | null
+          cashfree_cf_subscription_id?: string | null
+          cashfree_session_id?: string | null
+          cashfree_subscription_id?: string | null
+          cashfree_subscription_status?: string | null
+          charges_applied?: number
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          last_charge_payment_id?: string | null
+          last_payment_at?: string | null
+          last_payment_error?: string | null
+          last_payment_failure_at?: string | null
+          last_payment_id?: string | null
+          last_status_event_at?: string | null
+          next_charge_at?: string | null
+          plan_id?: string | null
+          status?: string
+          trial_ends_at?: string
+          trial_started_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       services: {
         Row: {
@@ -603,6 +836,10 @@ export type Database = {
           slot_time: string
         }[]
       }
+      get_my_entitlements: {
+        Args: Record<string, never>
+        Returns: Json
+      }
       get_public_artist_profile: {
         Args: { p_slug: string }
         Returns: {
@@ -617,6 +854,10 @@ export type Database = {
           slug: string
           upi_id: string
         }[]
+      }
+      get_public_booking_page_status: {
+        Args: { p_slug: string }
+        Returns: Json
       }
       prepare_booking_whatsapp_message: {
         Args: { p_booking_id: string; p_kind: string; p_request_key: string }

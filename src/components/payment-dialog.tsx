@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useEntitlements } from "@/hooks/use-entitlements";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +32,8 @@ type PaymentBooking = Pick<
 
 export function PaymentDialog({ booking, close }: { booking: PaymentBooking; close: () => void }) {
   const qc = useQueryClient();
+  const { data: entitlement } = useEntitlements();
+  const canUseSolo = entitlement ? entitlement.has_solo_access : true;
   const [input, change] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -90,55 +94,70 @@ export function PaymentDialog({ booking, close }: { booking: PaymentBooking; clo
             {formatTime(booking.booking_time)}
           </DialogDescription>
         </DialogHeader>
-        <p>
-          Paid {inr(booking.advance_paid)} · Pending {inr(due)}
-        </p>
-        <form
-          className="grid gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!error) void save();
-          }}
-        >
-          <label htmlFor="new-payment">New payment received (₹)</label>
-          <div className="flex gap-2">
-            <Input
-              id="new-payment"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0.01"
-              max={due}
-              required
-              disabled={saving || !!error}
-              value={input}
-              onChange={(e) => change(e.target.value)}
-            />
-            <Button
-              type="button"
-              disabled={saving || !!error}
-              variant="outline"
-              onClick={() => change(String(due))}
-            >
-              Full balance
+        {!canUseSolo ? (
+          <div className="space-y-4 text-sm">
+            <p>
+              Advance and balance tracking, including recording new payments, is available on Solo.
+            </p>
+            <Button asChild className="w-full bg-gradient-primary text-primary-foreground">
+              <Link to="/pricing" onClick={close}>
+                Upgrade to Solo
+              </Link>
             </Button>
           </div>
-          {error ? (
-            <p role="alert">{error}</p>
-          ) : (
-            <p aria-live="polite">
-              {total !== null
-                ? "Remaining after payment " +
-                  inr(bookingBalance({ ...booking, advance_paid: total }))
-                : input
-                  ? "Enter a positive amount up to " + inr(due)
-                  : "Enter only the new amount received."}
+        ) : (
+          <>
+            <p>
+              Paid {inr(booking.advance_paid)} · Pending {inr(due)}
             </p>
-          )}
-          <Button disabled={saving || total === null || !!error}>
-            {saving ? "Saving…" : "Record payment"}
-          </Button>
-        </form>
+            <form
+              className="grid gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!error) void save();
+              }}
+            >
+              <label htmlFor="new-payment">New payment received (₹)</label>
+              <div className="flex gap-2">
+                <Input
+                  id="new-payment"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  max={due}
+                  required
+                  disabled={saving || !!error}
+                  value={input}
+                  onChange={(e) => change(e.target.value)}
+                />
+                <Button
+                  type="button"
+                  disabled={saving || !!error}
+                  variant="outline"
+                  onClick={() => change(String(due))}
+                >
+                  Full balance
+                </Button>
+              </div>
+              {error ? (
+                <p role="alert">{error}</p>
+              ) : (
+                <p aria-live="polite">
+                  {total !== null
+                    ? "Remaining after payment " +
+                      inr(bookingBalance({ ...booking, advance_paid: total }))
+                    : input
+                      ? "Enter a positive amount up to " + inr(due)
+                      : "Enter only the new amount received."}
+                </p>
+              )}
+              <Button disabled={saving || total === null || !!error}>
+                {saving ? "Saving…" : "Record payment"}
+              </Button>
+            </form>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -18,6 +18,7 @@ import {
   ExternalLink,
   CalendarCheck2,
   Copy,
+  Lock,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +28,8 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
+import { useEntitlements } from "@/hooks/use-entitlements";
+import { PlanBanner } from "@/components/plan-banner";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const studioNav = [
@@ -109,6 +112,8 @@ export function StudioRail({
 }
 function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
   const { data } = useProfile();
+  const { data: entitlement } = useEntitlements();
+  const canUsePublicPage = entitlement ? entitlement.has_solo_access : true;
   const p = data?.profile;
   const publicUrl = p?.slug
     ? `${typeof window !== "undefined" ? window.location.origin : ""}/a/${p.slug}`
@@ -136,7 +141,7 @@ function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="border-t border-sidebar-border p-3 space-y-2.5">
-        {publicUrl && (
+        {publicUrl && canUsePublicPage && (
           <button
             type="button"
             className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
@@ -152,6 +157,16 @@ function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
             <span className="truncate text-muted-foreground">/a/{p?.slug}</span>
             <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           </button>
+        )}
+        {publicUrl && !canUsePublicPage && (
+          <Link
+            to="/pricing"
+            onClick={onNavigate}
+            className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <span className="truncate text-muted-foreground">Booking page · Solo</span>
+            <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          </Link>
         )}
         <div className="flex items-center gap-2.5 px-1 py-1">
           <Avatar className="h-8 w-8 border border-border">
@@ -273,6 +288,8 @@ export function AppShell({
   const [open, setOpen] = useState(false);
   const [short, fold] = useState(false);
   const { data } = useProfile();
+  const { data: entitlement } = useEntitlements();
+  const canUsePublicPage = entitlement ? entitlement.has_solo_access : true;
   const publicUrl = data?.profile?.slug ? `/a/${data.profile.slug}` : null;
   return (
     <div className={"studio-pages" + (short ? " collapsed" : "")}>
@@ -300,7 +317,7 @@ export function AppShell({
           <div className="min-w-0 flex-1">
             {title && <h1 className="truncate font-display font-normal">{title}</h1>}
           </div>
-          {publicUrl && (
+          {publicUrl && canUsePublicPage && (
             <a
               href={publicUrl}
               target="_blank"
@@ -310,7 +327,15 @@ export function AppShell({
               Booking page <ExternalLink className="h-3 w-3 text-muted-foreground" />
             </a>
           )}
-          {publicUrl && (
+          {publicUrl && !canUsePublicPage && (
+            <Link
+              to="/pricing"
+              className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:inline-flex"
+            >
+              Booking page · Solo <Lock className="h-3 w-3 text-muted-foreground" />
+            </Link>
+          )}
+          {publicUrl && canUsePublicPage && (
             <Button
               size="icon"
               className="hidden sm:flex"
@@ -341,6 +366,7 @@ export function AppShell({
             )}
           </Link>
         </header>
+        <PlanBanner />
         <main className="studio-body">{children}</main>
         <MobileNavigation />
       </div>

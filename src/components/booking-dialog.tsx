@@ -1,4 +1,5 @@
 import type { Tables } from "@/integrations/supabase/types";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useEntitlements } from "@/hooks/use-entitlements";
 
 import { currentUserId } from "@/lib/current-user";
 import {
@@ -50,6 +52,8 @@ export function BookingDialog({
   booking?: Tables<"bookings"> | null;
 }) {
   const qc = useQueryClient();
+  const { data: entitlement } = useEntitlements();
+  const canUseSolo = entitlement ? entitlement.has_solo_access : true;
   const {
     data: services,
     isError: servicesError,
@@ -114,6 +118,8 @@ export function BookingDialog({
     duration_minutes: "60",
   });
   const [saving, setSaving] = useState(false);
+  const freeRemaining = !canUseSolo && entitlement ? (entitlement.bookings_remaining ?? 0) : null;
+  const freeBookingLimitReached = !canUseSolo && !f.id && freeRemaining === 0;
   // Ticked services from the artist's menu; the saved list is only rewritten when this changes.
   const [picked, setPicked] = useState<string[]>([]);
   const [startPicked, setStartPicked] = useState<string[]>([]);
@@ -342,6 +348,24 @@ export function BookingDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          {!canUseSolo && !f.id && entitlement && (
+            <div
+              role={freeBookingLimitReached ? "alert" : undefined}
+              className={
+                freeBookingLimitReached
+                  ? "rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+                  : "rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground"
+              }
+            >
+              {freeBookingLimitReached
+                ? `You've used all ${entitlement.booking_limit ?? 5} new bookings included in the Free plan this calendar month.`
+                : `Free plan: ${freeRemaining} of ${entitlement.booking_limit ?? 5} new bookings left this calendar month.`}{" "}
+              <Link to="/pricing" className="font-medium text-primary underline">
+                Upgrade to Solo
+              </Link>{" "}
+              for unlimited bookings.
+            </div>
+          )}
           {bookingSupport.isError && (
             <div role="alert" className="rounded-xl bg-muted p-3 text-sm">
               Appointment changes are temporarily unavailable. Your existing records are safe.{" "}
@@ -507,15 +531,25 @@ export function BookingDialog({
                 type="number"
                 step="0.01"
                 min={0}
+                disabled={!canUseSolo}
                 value={f.advance_paid}
                 onChange={(e) => setF({ ...f, advance_paid: e.target.value })}
               />
             </Field>
           </div>
-          <p className="-mt-2 text-xs text-muted-foreground">
-            50% advance is {inr(advanceSplit(f.amount).advance)} · Balance still to collect{" "}
-            {inr(Math.max(0, Number(f.amount) - Number(f.advance_paid)) || 0)}
-          </p>
+          {canUseSolo ? (
+            <p className="-mt-2 text-xs text-muted-foreground">
+              50% advance is {inr(advanceSplit(f.amount).advance)} · Balance still to collect{" "}
+              {inr(Math.max(0, Number(f.amount) - Number(f.advance_paid)) || 0)}
+            </p>
+          ) : (
+            <p className="-mt-2 text-xs text-muted-foreground">
+              Advance and balance tracking is a Solo feature.{" "}
+              <Link to="/pricing" className="text-primary underline">
+                Upgrade to Solo
+              </Link>
+            </p>
+          )}
 
           <Field label="Status">
             <Select value={f.status} onValueChange={(v) => setF({ ...f, status: v })}>
@@ -557,7 +591,13 @@ export function BookingDialog({
               </Button>
               <Button
                 onClick={save}
-                disabled={saving || servicesLoading || !f.client_name || !bookingSupport.data}
+                disabled={
+                  saving ||
+                  servicesLoading ||
+                  !f.client_name ||
+                  !bookingSupport.data ||
+                  freeBookingLimitReached
+                }
                 className="bg-gradient-primary text-primary-foreground"
               >
                 {saving ? "Saving…" : "Save"}
