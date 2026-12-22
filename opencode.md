@@ -113,3 +113,23 @@ handoff snapshot.
     2-day trial from migration time. If a user abandons checkout, their local
     subscription stays `pending` until retried, cancelled or expired.
   - `context.md` remains untracked local handoff context and was not committed.
+
+## 2026-12-22 - Hide self-serve subscription cancellation from the UI
+
+- **What changed:** Removed the **Cancel subscription** button and its confirmation
+  handler from `BillingSettingsCard`, and removed cancellation prompts/copy from
+  the billing card and `/pricing` (auto-renew text and the third pricing step now
+  describe managing the plan in Settings and renewal via Cashfree). Solo
+  subscription state still displays cancelled-at-period-end information when
+  that state arrives from Cashfree webhooks or external cancellation.
+  Backend support for the `billing` function `cancel` action, database
+  cancellation RPCs and webhook handling was intentionally kept intact.
+- **Why:** User asked to remove the cancel option from the app and chose the
+  recommended UI-only removal so externally cancelled mandates still sync.
+- **Files touched:** `src/components/billing-settings-card.tsx`,
+  `src/routes/pricing.tsx`, `opencode.md`.
+- **Verification:** `npx tsc --noEmit` pass; `npm test` pass; `npm run build`
+  pass.
+- **Follow-ups / notes:** Existing `billing` Edge Function still exposes the
+  `cancel` action if an admin/support flow needs it; it is simply no longer
+  called from the frontend.

@@ -110,7 +110,7 @@ function Pricing() {
   const statusLine = (() => {
     if (!signedIn || !ent) return null;
     if (ent.plan === "solo") {
-      return `You're on ${planLabel(ent.paid_plan_id) || "Solo"}${ent.cancel_at_period_end ? " (cancelling at period end)" : ""}.`;
+      return `You're on ${planLabel(ent.paid_plan_id) || "Solo"}.`;
     }
     if (ent.plan === "trial") {
       const remaining = trialRemainingLabel(ent.trial_ends_at);
@@ -241,8 +241,8 @@ function Pricing() {
             </p>
             <p className="-mt-5 mb-5 text-xs opacity-80">
               {annual
-                ? "Billed once a year · auto-renews until cancelled"
-                : "Auto-renews every 30 days until cancelled"}
+                ? "Billed once a year · renews automatically"
+                : "Renews automatically every 30 days"}
             </p>
             <ul className="space-y-3 border-t border-current/20 pt-6 text-sm">
               {soloFeatures.map((feature) => (
@@ -285,10 +285,11 @@ function Pricing() {
             </p>
           </div>
           <div>
-            <h2 className="font-display text-xl">3. Cancel anytime</h2>
+            <h2 className="font-display text-xl">3. Manage in Settings</h2>
             <p className="mt-1.5 text-muted-foreground">
-              Cancel from Settings → Billing and keep Solo until the end of your current period. If
-              your trial or subscription ends, you move to the Free plan.
+              View your plan, renewal date and payment status in Settings → Billing. Solo renews
+              automatically through Cashfree. If your trial ends without subscribing, you move to
+              the Free plan.
             </p>
           </div>
         </section>
