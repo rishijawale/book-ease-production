@@ -1,14 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Flower2,
-  CalendarDays,
-  MessageCircle,
-  Wallet,
-  ArrowUpRight,
-  Check,
-} from "lucide-react";
+import { Flower2, CalendarDays, MessageCircle, Wallet, ArrowUpRight, Check } from "lucide-react";
 import styles from "./-landing.module.css";
 import { useProfile } from "@/hooks/use-profile";
+import { LegalLinks } from "@/components/legal-links";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -117,9 +111,7 @@ function Landing() {
       <footer>
         <b>BookEase</b>
         <span>For makeup &amp; mehendi artists in India</span>
-        <a href="https://hmodfneztkgodqqkrkdh.supabase.co/functions/v1/bookease-privacy">
-          Privacy Policy
-        </a>
+        <LegalLinks />
       </footer>
     </div>
   );

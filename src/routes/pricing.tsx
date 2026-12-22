@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
 import { useEntitlements } from "@/hooks/use-entitlements";
+import { LegalLinks } from "@/components/legal-links";
 import {
   BillingError,
   PLAN_PRICES,
@@ -156,8 +157,8 @@ function Pricing() {
             Simple plans for your studio
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Every account starts with a 2-day free trial and full Solo access. Subscribe when
-            you're ready — or continue on the limited Free plan after your trial ends.
+            Every account starts with a 2-day free trial and full Solo access. Subscribe when you're
+            ready — or continue on the limited Free plan after your trial ends.
           </p>
           {statusLine && (
             <p className="mx-auto mt-4 max-w-xl rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium text-foreground">
@@ -299,6 +300,9 @@ function Pricing() {
           available once per account.
         </p>
       </main>
+      <footer className="border-t border-border/70 px-5 py-6 text-xs text-muted-foreground">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }

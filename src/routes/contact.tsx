@@ -1,0 +1,54 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { LegalPage, LegalSection, SUPPORT_EMAIL } from "@/components/legal-page";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({ meta: [{ title: "Contact Us — BookEase" }] }),
+  component: Contact,
+});
+
+function Contact() {
+  return (
+    <LegalPage
+      title="Contact Us"
+      description="Support for BookEase accounts, bookings, subscriptions, and privacy requests."
+    >
+      <LegalSection title="Email support">
+        <p>
+          BookEase is operated by CreatesCreative. Email{" "}
+          <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          with your BookEase account email and a short description of the issue.
+        </p>
+        <p>
+          For billing questions, include the plan, charge date, and transaction reference if
+          available. Do not send passwords, one-time codes, card numbers, or UPI PINs.
+        </p>
+      </LegalSection>
+      <LegalSection title="Booking questions">
+        <p>
+          If you booked an appointment with a professional through BookEase, contact that
+          professional directly about the service, appointment changes, or a payment made to them.
+          For a technical issue with the booking page, email us.
+        </p>
+      </LegalSection>
+      <LegalSection title="Policies">
+        <p>
+          Read the{" "}
+          <Link className="text-primary underline" to="/terms">
+            Terms &amp; Conditions
+          </Link>
+          ,{" "}
+          <Link className="text-primary underline" to="/refunds">
+            Refunds &amp; Cancellations
+          </Link>
+          , and{" "}
+          <Link className="text-primary underline" to="/privacy">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+}
