@@ -1,0 +1,418 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "./components/studio-pages.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* BookEase bridal studio */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 8px);
+  --radius-4xl: calc(var(--radius) + 12px);
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-gold: var(--gold);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #fffbf6;
+  --foreground: #46172d;
+  --card: #ffffff;
+  --card-foreground: #46172d;
+  --popover: #ffffff;
+  --popover-foreground: #46172d;
+  --primary: #772544;
+  --primary-foreground: #ffffff;
+  --secondary: #f6e9df;
+  --secondary-foreground: #61203b;
+  --muted: #f7f0ea;
+  --muted-foreground: #755c65;
+  --accent: #f7e6eb;
+  --accent-foreground: #661d3c;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #16a34a;
+  --success-foreground: #14532d;
+  --warning: #fef3c7;
+  --warning-foreground: #92400e;
+  --gold: #925d20;
+  --border: #eadbd2;
+  --input: #d9c3ba;
+  --ring: #912e55;
+  --chart-1: #772544;
+  --chart-2: #ae6943;
+  --chart-3: #cf899e;
+  --chart-4: #16a34a;
+  --chart-5: #2563eb;
+  --sidebar: #fbf1eb;
+  --sidebar-foreground: #603649;
+  --sidebar-primary: #772544;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #f2dfe3;
+  --sidebar-accent-foreground: #661d3c;
+  --sidebar-border: #e7d2c9;
+  --sidebar-ring: #772544;
+  --gradient-primary: linear-gradient(#772544, #772544);
+  --gradient-warm: linear-gradient(135deg, #f7e6eb, #f6e3c8);
+  --gradient-hero: linear-gradient(155deg, #fffbf6 50%, #f8eae4);
+  --shadow-elegant: 0 14px 38px -18px #661d3c40;
+  --shadow-soft: 0 4px 14px -7px #661d3c20;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #111113;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --success: #22c55e;
+  --success-foreground: #052e16;
+  --warning: #451a03;
+  --warning-foreground: #fde68a;
+  --gold: #a1a1aa;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #d4d4d8;
+  --sidebar: #0c0c0e;
+  --sidebar-foreground: #a1a1aa;
+  --sidebar-primary: #18181b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #d4d4d8;
+  --gradient-primary: linear-gradient(#fafafa, #fafafa);
+  --gradient-warm: linear-gradient(#18181b, #18181b);
+  --gradient-hero: linear-gradient(180deg, #09090b 0%, #111113 100%);
+  --shadow-elegant: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+}
+
+@utility bg-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+@utility bg-gradient-warm {
+  background-image: var(--gradient-warm);
+}
+@utility bg-gradient-hero {
+  background-image: var(--gradient-hero);
+}
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* Studio workspace */
+.studio-app {
+  font-size: 14px;
+}
+.studio-sidebar {
+  color: var(--foreground);
+}
+a,
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bridal stationery and studio surfaces */
+.bridal-panel,
+.service-art,
+.bridal-plan {
+  background-color: #661d3c;
+  background-image: url("/bridal-lace.svg");
+  background-repeat: no-repeat;
+  background-size: 420px;
+  background-position: right -190px top -225px;
+  color: #fffbf6;
+}
+.bridal-panel {
+  background-size: min(42vw, 55vh);
+  background-position: right -9vw top -14vh;
+}
+.bridal-panel .text-muted-foreground {
+  color: #f2d3ab;
+}
+.bridal-panel .bg-gradient-primary {
+  background: #fffbf6;
+  color: #772544;
+}
+.bridal-plan {
+  background-size: 210px;
+  background-position: right -110px top -95px;
+}
+.service-art {
+  background-size: 265px;
+  background-position: center 12%;
+}
+.bridal-backdrop {
+  background-image: linear-gradient(90deg, #fffbf6 20%, #fffbf6cc), url("/bridal-lace.svg");
+  background-repeat: no-repeat;
+  background-size: cover, 520px;
+  background-position:
+    center,
+    right -160px top -165px;
+}
+.studio-sidebar nav a[aria-current="page"] {
+  box-shadow: 0 4px 10px -5px #661d3c66;
+}
+.studio-sidebar > :first-child {
+  background: url("/bridal-lace.svg") right -68px center / 132px no-repeat;
+}
+.studio-app main {
+  font-variant-numeric: tabular-nums;
+}
+.studio-app header h1 {
+  letter-spacing: -0.035em;
+}
+.studio-totals,
+.payment-summary {
+  background-image: linear-gradient(120deg, var(--card) 45%, var(--muted));
+}
+.studio-totals > div:first-child {
+  background: #661d3c;
+  color: #fff;
+}
+.studio-totals > div:first-child .text-foreground {
+  color: #fff;
+}
+.studio-totals > div:first-child .text-muted-foreground {
+  color: #f6dcc5;
+}
+.studio-app main section h3 {
+  letter-spacing: -0.03em;
+}
+@media (max-width: 640px) {
+  .studio-app header h1 {
+    font-size: 1.25rem;
+  }
+}
+@media (max-height: 680px) {
+  .bridal-panel {
+    background-position: right -22vw top -20vh;
+  }
+}
+
+.studio-totals > div:first-child {
+  background: #661d3c url("/bridal-lace.svg") right -74px top -90px / 145px no-repeat;
+}
+@media (width < 64rem) {
+  .studio-dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 -6px 24px #46172d0a;
+  }
+  .studio-dock a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 52px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .studio-dock a[aria-current="page"] {
+    color: var(--primary);
+    font-weight: 650;
+  }
+  .studio-dock a[aria-current="page"] svg {
+    stroke-width: 2.5;
+  }
+  .studio-dock button {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 50px;
+    height: 50px;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    box-shadow: 0 4px 10px #661d3c30;
+    border-radius: 50%;
+  }
+}
+@media (width < 40rem) {
+  .booking-sheet {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    --tw-translate-x: 0%;
+    --tw-translate-y: 0%;
+    translate: 0% 0%;
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .booking-sheet[data-state] {
+    animation: none;
+  }
+  .booking-sheet :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+
+.artist-booking {
+  overflow-wrap: anywhere;
+}
+.artist-cover {
+  position: relative;
+  isolation: isolate;
+  background: #661d3c;
+  color: #fffbf6;
+  border-bottom: 3px solid #deb67d;
+}
+.artist-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("/bridal-lace.svg") left -235px center / 500px no-repeat,
+    url("/bridal-lace.svg") right -235px center / 500px no-repeat;
+  opacity: 0.72;
+  mask-image: linear-gradient(to right, #000, transparent 28%, transparent 72%, #000);
+}
+.artist-cover a:focus-visible {
+  outline-color: #fff;
+}
+.artist-swatch {
+  background: #661d3c url("/bridal-lace.svg") left 40% top 5% / 210% no-repeat;
+}
+.artist-service:nth-child(3n + 2) .artist-swatch {
+  background-color: #92525e;
+  background-position: 7% 52%;
+}
+.artist-service:nth-child(3n) .artist-swatch {
+  background-color: #593347;
+  background-position: 80% 93%;
+}
+.artist-booking input {
+  min-width: 0;
+  height: 44px;
+}
+.artist-booking button {
+  cursor: pointer;
+}
+.artist-booking button:disabled {
+  cursor: default;
+}
+.artist-booking fieldset button {
+  min-height: 44px;
+}
+@media (width < 48rem) {
+  .artist-cover::before {
+    background-size: 300px;
+    background-position:
+      left -190px top -85px,
+      right -190px top -85px;
+    mask-image: linear-gradient(to bottom, #000, transparent 76%);
+  }
+  .artist-booking textarea {
+    font-size: 16px;
+  }
+}

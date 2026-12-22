@@ -1,0 +1,236 @@
+.page {
+  min-height: 100vh;
+  font:
+    16px "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #46172d;
+  background: radial-gradient(ellipse at 50% 0, #fffdf8, #f9f4ed 80%);
+}
+.page :is(header, main, footer) {
+  width: min(90%, 1240px);
+  margin: auto;
+}
+.page :is(header, nav, footer),
+.brand,
+.actions,
+.details,
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.page :is(header, footer),
+.details {
+  justify-content: space-between;
+}
+.page header {
+  padding: 24px 0;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #77254433;
+}
+.page :is(h1, h2),
+.brand,
+.name {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.brand {
+  gap: 9px;
+  font-size: 25px;
+}
+.page a:hover,
+.actions a:last-child {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.page .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: linear-gradient(155deg, #963a57, #600f30);
+  box-shadow:
+    0 7px 15px -6px #67103270,
+    inset 0 1px 2px #ffc8b369;
+  color: white;
+  border-radius: 40px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.page .cta:hover {
+  background: #5a1933;
+}
+.page header .cta {
+  padding: 12px 18px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding: 4vw 0 6vw;
+}
+.hero h1 {
+  font-size: clamp(46px, 5.8vw, 85px);
+  line-height: 1.02;
+}
+.hero p {
+  max-width: 455px;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.6;
+  margin: 26px 0 32px;
+  opacity: 0.8;
+}
+.actions {
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.arch {
+  aspect-ratio: 1.06;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 88% 10%, #9a3b52, transparent 55%),
+    linear-gradient(130deg, #510b29, #781c3d 65%, #621231);
+  box-shadow: 0 18px 30px -14px #6c143e66;
+  border-radius: 50% 50% 23px 23px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.arch::before {
+  content: "";
+  position: absolute;
+  width: 125%;
+  aspect-ratio: 1;
+  background: url(/bridal-lace.svg) center/contain no-repeat;
+  opacity: 0.73;
+  top: -9%;
+}
+.invite {
+  position: relative;
+  background: #fff9f0;
+  padding: 6% 7%;
+  width: 66%;
+  text-align: center;
+  outline: 1px solid #be905b;
+  outline-offset: -9px;
+  margin-top: 12%;
+  box-shadow: 0 16px 45px #35031ca8;
+  transform: rotate(-5deg);
+  font-size: clamp(11px, 1vw, 15px);
+}
+.name {
+  font-size: clamp(25px, 3vw, 46px);
+  margin: 12px 0 4px;
+}
+.details {
+  gap: 6px;
+  border-top: 1px solid #bea687;
+  margin-top: 8%;
+  padding-top: 8%;
+}
+.stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  background: #f2d3ab;
+  border-radius: 40px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 5px 15px #36051d40;
+  gap: 8px;
+}
+.features {
+  border-top: 1px solid #46172d33;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4vw;
+  padding: 40px 0 60px;
+}
+.features h2 {
+  font-size: 21px;
+  margin: 14px 0 8px;
+}
+.features p {
+  opacity: 0.8;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.features svg {
+  color: #772544;
+}
+.page footer {
+  border-top: 1px solid #8885;
+  padding: 26px 0;
+  font-size: 14px;
+}
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 36px 0;
+    max-width: 530px;
+    margin: auto;
+  }
+  .hero h1 {
+    font-size: clamp(46px, 9vw, 72px);
+  }
+  .features {
+    gap: 22px;
+  }
+  .page nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 640px) {
+  .brand {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  .page header {
+    gap: 8px;
+    padding: 16px 0;
+    flex-wrap: wrap;
+  }
+  .page nav {
+    gap: 10px;
+    font-size: 13px;
+    margin-left: auto;
+  }
+  .page header .cta {
+    display: none;
+  }
+  .features {
+    grid-template-columns: 1fr;
+  }
+  .stamp {
+    font-size: 11px;
+    padding: 8px;
+    bottom: 4%;
+  }
+  .hero p {
+    margin: 20px 0;
+  }
+  .actions {
+    font-size: 14px;
+  }
+  .page .cta {
+    padding: 14px 17px;
+  }
+  .arch {
+    aspect-ratio: 0.92;
+  }
+  .invite {
+    width: 74%;
+  }
+}

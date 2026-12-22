@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "bookease_media_read" ON storage.objects;

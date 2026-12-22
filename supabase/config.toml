@@ -1,0 +1,7 @@
+project_id = "hmodfneztkgodqqkrkdh"
+
+[functions.whatsapp-reminders]
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
