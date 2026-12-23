@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Flower2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   billingErrorMessage,
   billingRequest,
   openCashfreeCheckout,
+  paidCheckoutAvailable,
   planLabel,
   trialRemainingLabel,
   type CheckoutResponse,
@@ -60,15 +61,21 @@ function Pricing() {
   const qc = useQueryClient();
   const { data: account, isPending: accountPending } = useProfile();
   const { data: ent } = useEntitlements();
+  const { data: checkoutAvailable = false } = useQuery({
+    queryKey: ["paid-checkout-available"],
+    queryFn: paidCheckoutAvailable,
+    staleTime: 60_000,
+  });
   const [checkoutPlan, setCheckoutPlan] = useState<PlanId | null>(null);
   const planId: PlanId = annual ? "solo_yearly" : "solo_monthly";
   const price = PLAN_PRICES[planId];
   const signedIn = !!account?.user;
   const onboarded = !!account?.profile?.onboarded;
   const soloActive = ent?.plan === "solo";
+  const checkoutBlocked = signedIn && onboarded && !soloActive && !checkoutAvailable;
 
   const subscribe = async () => {
-    if (accountPending || checkoutPlan) return;
+    if (accountPending || checkoutPlan || checkoutBlocked) return;
     if (!signedIn) {
       navigate({ to: "/auth", search: { mode: "signup" } });
       return;
@@ -103,6 +110,7 @@ function Pricing() {
     if (!signedIn) return "Start 2-day free trial";
     if (!onboarded) return "Finish setup";
     if (soloActive) return "Manage Solo billing";
+    if (checkoutBlocked) return "Paid plans temporarily unavailable";
     if (checkoutPlan === planId) return "Opening Cashfree…";
     if (ent?.status === "pending") return "Continue to payment";
     return annual ? "Get Solo Yearly" : "Get Solo Monthly";
@@ -261,12 +269,17 @@ function Pricing() {
             <div className="mt-5">
               <Button
                 onClick={subscribe}
-                disabled={accountPending || checkoutPlan !== null}
+                disabled={accountPending || checkoutPlan !== null || checkoutBlocked}
                 className="w-full bg-white text-primary hover:bg-white/90"
               >
                 {soloButtonLabel()}
               </Button>
             </div>
+            {!checkoutAvailable && (
+              <p className="mt-3 text-xs opacity-90">
+                Paid subscriptions are being set up. The Free plan and 2-day trial remain available.
+              </p>
+            )}
           </article>
         </div>
 

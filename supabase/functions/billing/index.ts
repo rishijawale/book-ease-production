@@ -75,7 +75,8 @@ function cashfreeConfig(): CashfreeConfig | null {
       ? "production"
       : "sandbox";
   return {
-    baseUrl: mode === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg",
+    baseUrl:
+      mode === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg",
     mode,
     clientId,
     clientSecret,
@@ -280,10 +281,14 @@ async function handleSubscribe(
   const planId =
     requestedPlan === "solo_yearly" || requestedPlan === "solo_monthly" ? requestedPlan : null;
   if (!planId) {
-    return json(400, {
-      error: "invalid_plan",
-      message: "Choose the Monthly or Yearly Solo plan.",
-    }, origin);
+    return json(
+      400,
+      {
+        error: "invalid_plan",
+        message: "Choose the Monthly or Yearly Solo plan.",
+      },
+      origin,
+    );
   }
   const plans = await restGet<PlanRow[]>(
     `plans?id=eq.${encodeURIComponent(planId)}&select=id,name,price_paise,billing_interval,cashfree_plan_name,active&limit=1`,
@@ -291,24 +296,35 @@ async function handleSubscribe(
   );
   const plan = plans?.[0];
   if (!plan || !plan.active || plan.billing_interval === "none" || plan.price_paise <= 0) {
-    return json(503, {
-      error: "plan_unavailable",
-      message: "This plan is not available right now. Please try again later.",
-    }, origin);
+    return json(
+      503,
+      {
+        error: "plan_unavailable",
+        message: "This plan is not available right now. Please try again later.",
+      },
+      origin,
+    );
   }
 
   const existing = await loadSubscription(user.id, key);
   if (existing) {
-    const periodEnd = existing.current_period_end ? Date.parse(existing.current_period_end) : Number.NaN;
+    const periodEnd = existing.current_period_end
+      ? Date.parse(existing.current_period_end)
+      : Number.NaN;
     const activePaid =
       Number.isFinite(periodEnd) &&
       periodEnd > Date.now() &&
       (Number(existing.charges_applied) >= 1 || existing.status === "active");
     if (activePaid) {
-      return json(409, {
-        error: "subscription_active",
-        message: "You already have an active Solo subscription. Manage it from Settings → Billing.",
-      }, origin);
+      return json(
+        409,
+        {
+          error: "subscription_active",
+          message:
+            "You already have an active Solo subscription. Manage it from Settings → Billing.",
+        },
+        origin,
+      );
     }
     // Best-effort: stop an abandoned/pending or failed mandate before creating
     // a new one, so the old mandate cannot charge the customer later.
@@ -333,21 +349,33 @@ async function handleSubscribe(
   const profile = profiles?.[0];
   const metadata = user.user_metadata ?? {};
   const customerName =
-    (profile?.business_name || profile?.owner_name || String(metadata.full_name ?? metadata.name ?? "")).trim() ||
-    "BookEase user";
+    (
+      profile?.business_name ||
+      profile?.owner_name ||
+      String(metadata.full_name ?? metadata.name ?? "")
+    ).trim() || "BookEase user";
   const email = (user.email ?? "").trim();
   const phone = normalizePhone(user.phone || profile?.phone);
   if (!email) {
-    return json(422, {
-      error: "email_required",
-      message: "Your account needs an email address before subscribing. Add one in your account settings.",
-    }, origin);
+    return json(
+      422,
+      {
+        error: "email_required",
+        message:
+          "Your account needs an email address before subscribing. Add one in your account settings.",
+      },
+      origin,
+    );
   }
   if (!phone) {
-    return json(422, {
-      error: "phone_required",
-      message: "Add a valid mobile number in Settings → Profile before subscribing to Solo.",
-    }, origin);
+    return json(
+      422,
+      {
+        error: "phone_required",
+        message: "Add a valid mobile number in Settings → Profile before subscribing to Solo.",
+      },
+      origin,
+    );
   }
 
   const merchantSubscriptionId = `be_${crypto.randomUUID().replace(/-/g, "")}`;
@@ -399,7 +427,8 @@ async function handleSubscribe(
       subscription_first_charge_time: firstCharge.toISOString(),
       subscription_expiry_time: expiry.toISOString(),
       subscription_tags: {
-        psp_note: plan.billing_interval === "year" ? "BookEase Solo Yearly" : "BookEase Solo Monthly",
+        psp_note:
+          plan.billing_interval === "year" ? "BookEase Solo Yearly" : "BookEase Solo Monthly",
         user_id: user.id,
         plan_id: planId,
       },
@@ -408,60 +437,96 @@ async function handleSubscribe(
 
   if (!created.ok || !created.data) {
     console.error("cashfree_create_failed", created.status, created.message ?? "unknown");
-    return json(502, {
-      error: "cashfree_error",
-      message: created.message ?? "Could not start the Cashfree checkout. Please try again.",
-    }, origin);
+    return json(
+      502,
+      {
+        error: "cashfree_error",
+        message: created.message ?? "Could not start the Cashfree checkout. Please try again.",
+      },
+      origin,
+    );
   }
   const cf = created.data;
   const sessionId = cf.subscription_session_id;
   if (!sessionId) {
     console.error("cashfree_missing_session", merchantSubscriptionId);
-    await cashfreeRequest(config, `/subscriptions/${encodeURIComponent(merchantSubscriptionId)}/manage`, {
-      method: "POST",
-      body: { subscription_id: merchantSubscriptionId, action: "CANCEL" },
-    });
-    return json(502, {
-      error: "cashfree_error",
-      message: "Cashfree did not return a checkout session. Please try again.",
-    }, origin);
+    await cashfreeRequest(
+      config,
+      `/subscriptions/${encodeURIComponent(merchantSubscriptionId)}/manage`,
+      {
+        method: "POST",
+        body: { subscription_id: merchantSubscriptionId, action: "CANCEL" },
+      },
+    );
+    return json(
+      502,
+      {
+        error: "cashfree_error",
+        message: "Cashfree did not return a checkout session. Please try again.",
+      },
+      origin,
+    );
   }
 
   try {
-    await rpc("billing_record_checkout", {
-      p_user_id: user.id,
-      p_plan_id: planId,
-      p_cashfree_subscription_id: cf.subscription_id || merchantSubscriptionId,
-      p_cf_subscription_id: cf.cf_subscription_id ?? null,
-      p_session_id: sessionId,
-      p_amount_paise: plan.price_paise,
-    }, key);
+    await rpc(
+      "billing_record_checkout",
+      {
+        p_user_id: user.id,
+        p_plan_id: planId,
+        p_cashfree_subscription_id: cf.subscription_id || merchantSubscriptionId,
+        p_cf_subscription_id: cf.cf_subscription_id ?? null,
+        p_session_id: sessionId,
+        p_amount_paise: plan.price_paise,
+      },
+      key,
+    );
   } catch (error) {
-    console.error("billing_record_checkout_failed", error instanceof Error ? error.message : "unknown");
-    await cashfreeRequest(config, `/subscriptions/${encodeURIComponent(merchantSubscriptionId)}/manage`, {
-      method: "POST",
-      body: { subscription_id: merchantSubscriptionId, action: "CANCEL" },
-    });
+    console.error(
+      "billing_record_checkout_failed",
+      error instanceof Error ? error.message : "unknown",
+    );
+    await cashfreeRequest(
+      config,
+      `/subscriptions/${encodeURIComponent(merchantSubscriptionId)}/manage`,
+      {
+        method: "POST",
+        body: { subscription_id: merchantSubscriptionId, action: "CANCEL" },
+      },
+    );
     const detail = error instanceof Error ? error.message : "";
     if (detail.includes("active subscription already exists")) {
-      return json(409, {
-        error: "subscription_active",
-        message: "You already have an active Solo subscription. Manage it from Settings → Billing.",
-      }, origin);
+      return json(
+        409,
+        {
+          error: "subscription_active",
+          message:
+            "You already have an active Solo subscription. Manage it from Settings → Billing.",
+        },
+        origin,
+      );
     }
-    return json(500, {
-      error: "checkout_failed",
-      message: "Could not start checkout right now. Please try again.",
-    }, origin);
+    return json(
+      500,
+      {
+        error: "checkout_failed",
+        message: "Could not start checkout right now. Please try again.",
+      },
+      origin,
+    );
   }
 
-  return json(200, {
-    subscription_id: cf.subscription_id || merchantSubscriptionId,
-    plan_id: planId,
-    subs_session_id: sessionId,
-    cashfree_mode: config.mode,
-    amount_paise: plan.price_paise,
-  }, origin);
+  return json(
+    200,
+    {
+      subscription_id: cf.subscription_id || merchantSubscriptionId,
+      plan_id: planId,
+      subs_session_id: sessionId,
+      cashfree_mode: config.mode,
+      amount_paise: plan.price_paise,
+    },
+    origin,
+  );
 }
 
 async function handleSync(
@@ -472,40 +537,56 @@ async function handleSync(
 ): Promise<Response> {
   const existing = await loadSubscription(user.id, key);
   if (!existing?.cashfree_subscription_id) {
-    return json(200, {
-      synced: false,
-      entitlement: await entitlementFor(user.id, key),
-    }, origin);
+    return json(
+      200,
+      {
+        synced: false,
+        entitlement: await entitlementFor(user.id, key),
+      },
+      origin,
+    );
   }
   const fetched = await cashfreeRequest<CfSubscription>(
     config,
     `/subscriptions/${encodeURIComponent(existing.cashfree_subscription_id)}`,
   );
   if (!fetched.ok || !fetched.data) {
-    return json(200, {
-      synced: false,
-      message: fetched.message ?? "Could not refresh subscription status.",
-      entitlement: await entitlementFor(user.id, key),
-    }, origin);
+    return json(
+      200,
+      {
+        synced: false,
+        message: fetched.message ?? "Could not refresh subscription status.",
+        entitlement: await entitlementFor(user.id, key),
+      },
+      origin,
+    );
   }
   const cf = fetched.data;
   let update: unknown = null;
   if (cf.subscription_status) {
-    update = await rpc("billing_update_subscription_status", {
-      p_cashfree_subscription_id: existing.cashfree_subscription_id,
-      p_cf_subscription_id: cf.cf_subscription_id ?? existing.cashfree_cf_subscription_id ?? null,
-      p_status: cf.subscription_status,
-      p_next_schedule_date: cf.next_schedule_date ?? null,
-      p_event_time: eventTimeAfter(existing.last_status_event_at),
-      p_from_sync: true,
-    }, key);
+    update = await rpc(
+      "billing_update_subscription_status",
+      {
+        p_cashfree_subscription_id: existing.cashfree_subscription_id,
+        p_cf_subscription_id: cf.cf_subscription_id ?? existing.cashfree_cf_subscription_id ?? null,
+        p_status: cf.subscription_status,
+        p_next_schedule_date: cf.next_schedule_date ?? null,
+        p_event_time: eventTimeAfter(existing.last_status_event_at),
+        p_from_sync: true,
+      },
+      key,
+    );
   }
-  return json(200, {
-    synced: true,
-    cashfree_status: cf.subscription_status ?? null,
-    update,
-    entitlement: await entitlementFor(user.id, key),
-  }, origin);
+  return json(
+    200,
+    {
+      synced: true,
+      cashfree_status: cf.subscription_status ?? null,
+      update,
+      entitlement: await entitlementFor(user.id, key),
+    },
+    origin,
+  );
 }
 
 async function handleCancel(
@@ -516,37 +597,54 @@ async function handleCancel(
 ): Promise<Response> {
   const existing = await loadSubscription(user.id, key);
   if (!existing) {
-    return json(404, {
-      error: "no_subscription",
-      message: "There is no subscription to cancel.",
-    }, origin);
+    return json(
+      404,
+      {
+        error: "no_subscription",
+        message: "There is no subscription to cancel.",
+      },
+      origin,
+    );
   }
   if (
     existing.status === "cancelled" &&
     existing.cancel_at_period_end &&
     existing.cashfree_subscription_id === null
   ) {
-    return json(200, {
-      cancelled: true,
-      already_cancelled: true,
-      entitlement: await entitlementFor(user.id, key),
-    }, origin);
+    return json(
+      200,
+      {
+        cancelled: true,
+        already_cancelled: true,
+        entitlement: await entitlementFor(user.id, key),
+      },
+      origin,
+    );
   }
   if (
     existing.cancel_at_period_end &&
     ["cancelled", "expired", "completed"].includes(existing.status)
   ) {
-    return json(200, {
-      cancelled: true,
-      already_cancelled: true,
-      entitlement: await entitlementFor(user.id, key),
-    }, origin);
+    return json(
+      200,
+      {
+        cancelled: true,
+        already_cancelled: true,
+        entitlement: await entitlementFor(user.id, key),
+      },
+      origin,
+    );
   }
   if (!existing.cashfree_subscription_id) {
-    return json(409, {
-      error: "no_paid_subscription",
-      message: "There is no paid subscription to cancel. Your account will move to the Free plan when the trial ends.",
-    }, origin);
+    return json(
+      409,
+      {
+        error: "no_paid_subscription",
+        message:
+          "There is no paid subscription to cancel. Your account will move to the Free plan when the trial ends.",
+      },
+      origin,
+    );
   }
 
   const subscriptionId = existing.cashfree_subscription_id;
@@ -566,25 +664,38 @@ async function handleCancel(
     const terminal = TERMINAL_CASHFREE_STATUSES.has(status);
     if (!fetched.ok || !terminal) {
       console.error("cashfree_cancel_failed", managed.status, managed.message ?? "unknown");
-      return json(502, {
-        error: "cancel_failed",
-        message: managed.message ?? "Could not cancel the subscription with Cashfree. Please try again.",
-      }, origin);
+      return json(
+        502,
+        {
+          error: "cancel_failed",
+          message:
+            managed.message ?? "Could not cancel the subscription with Cashfree. Please try again.",
+        },
+        origin,
+      );
     }
   }
 
-  const update = await rpc("billing_update_subscription_status", {
-    p_cashfree_subscription_id: subscriptionId,
-    p_cf_subscription_id: existing.cashfree_cf_subscription_id ?? null,
-    p_status: "CANCELLED",
-    p_next_schedule_date: null,
-    p_event_time: eventTimeAfter(existing.last_status_event_at),
-  }, key);
-  return json(200, {
-    cancelled: true,
-    update,
-    entitlement: await entitlementFor(user.id, key),
-  }, origin);
+  const update = await rpc(
+    "billing_update_subscription_status",
+    {
+      p_cashfree_subscription_id: subscriptionId,
+      p_cf_subscription_id: existing.cashfree_cf_subscription_id ?? null,
+      p_status: "CANCELLED",
+      p_next_schedule_date: null,
+      p_event_time: eventTimeAfter(existing.last_status_event_at),
+    },
+    key,
+  );
+  return json(
+    200,
+    {
+      cancelled: true,
+      update,
+      entitlement: await entitlementFor(user.id, key),
+    },
+    origin,
+  );
 }
 
 Deno.serve(async (request: Request) => {
@@ -596,6 +707,17 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(origin) });
   }
+  if (request.method === "GET") {
+    const config = cashfreeConfig();
+    return json(
+      200,
+      {
+        paid_checkout_available:
+          config?.mode === "production" && Deno.env.get("CASHFREE_LIVE_ENABLED") === "true",
+      },
+      origin,
+    );
+  }
   if (request.method !== "POST") {
     return json(405, { error: "method_not_allowed", message: "Use POST." }, origin);
   }
@@ -604,10 +726,18 @@ Deno.serve(async (request: Request) => {
   try {
     key = serviceKey();
   } catch {
-    return json(503, { error: "not_configured", message: "Billing is not configured yet." }, origin);
+    return json(
+      503,
+      { error: "not_configured", message: "Billing is not configured yet." },
+      origin,
+    );
   }
   if (!key) {
-    return json(503, { error: "not_configured", message: "Billing is not configured yet." }, origin);
+    return json(
+      503,
+      { error: "not_configured", message: "Billing is not configured yet." },
+      origin,
+    );
   }
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -617,23 +747,51 @@ Deno.serve(async (request: Request) => {
 
   const user = await requireUser(request, key);
   if (!user) {
-    return json(401, { error: "unauthorized", message: "Sign in again to manage billing." }, origin);
+    return json(
+      401,
+      { error: "unauthorized", message: "Sign in again to manage billing." },
+      origin,
+    );
   }
 
   const action = typeof body.action === "string" ? body.action : "";
   if (action !== "sync" && action !== "cancel" && action !== "subscribe") {
-    return json(400, {
-      error: "invalid_action",
-      message: "Choose a valid billing action.",
-    }, origin);
+    return json(
+      400,
+      {
+        error: "invalid_action",
+        message: "Choose a valid billing action.",
+      },
+      origin,
+    );
   }
 
   const config = cashfreeConfig();
   if (!config) {
-    return json(503, {
-      error: "not_configured",
-      message: "Billing is not configured yet. Please try again later.",
-    }, origin);
+    return json(
+      503,
+      {
+        error: "not_configured",
+        message: "Billing is not configured yet. Please try again later.",
+      },
+      origin,
+    );
+  }
+
+  // This project serves the public BookEase app. Do not create test mandates
+  // for real visitors while the Cashfree production account is being set up.
+  if (
+    action === "subscribe" &&
+    (config.mode !== "production" || Deno.env.get("CASHFREE_LIVE_ENABLED") !== "true")
+  ) {
+    return json(
+      503,
+      {
+        error: "live_billing_unavailable",
+        message: "Paid plans are temporarily unavailable while live billing is being set up.",
+      },
+      origin,
+    );
   }
 
   try {
@@ -641,10 +799,18 @@ Deno.serve(async (request: Request) => {
     if (action === "sync") return await handleSync(user, key, config, origin);
     return await handleCancel(user, key, config, origin);
   } catch (error) {
-    console.error("billing_request_failed", action, error instanceof Error ? error.message : "unknown");
-    return json(500, {
-      error: "billing_failed",
-      message: "Billing is temporarily unavailable. Please try again.",
-    }, origin);
+    console.error(
+      "billing_request_failed",
+      action,
+      error instanceof Error ? error.message : "unknown",
+    );
+    return json(
+      500,
+      {
+        error: "billing_failed",
+        message: "Billing is temporarily unavailable. Please try again.",
+      },
+      origin,
+    );
   }
 });

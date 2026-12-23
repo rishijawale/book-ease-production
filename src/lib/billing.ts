@@ -101,10 +101,21 @@ function supabaseUrl() {
 
 function supabaseKey() {
   return (
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    ""
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || ""
   );
+}
+
+export async function paidCheckoutAvailable(): Promise<boolean> {
+  const base = supabaseUrl();
+  if (!base) return false;
+  try {
+    const response = await fetch(`${base}/functions/v1/billing`);
+    if (!response.ok) return false;
+    const body = (await response.json()) as { paid_checkout_available?: boolean };
+    return body.paid_checkout_available === true;
+  } catch {
+    return false;
+  }
 }
 
 export async function billingRequest<T>(
@@ -113,7 +124,10 @@ export async function billingRequest<T>(
 ): Promise<T> {
   const base = supabaseUrl();
   if (!base) {
-    throw new BillingError("Billing is not configured yet. Please try again later.", "not_configured");
+    throw new BillingError(
+      "Billing is not configured yet. Please try again later.",
+      "not_configured",
+    );
   }
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   const token = sessionData.session?.access_token;
@@ -187,9 +201,7 @@ function loadCashfreeSdk(): Promise<CashfreeFactory> {
       };
       script.onerror = () => {
         sdkPromise = null;
-        reject(
-          new Error("Could not load Cashfree checkout. Check your connection and try again."),
-        );
+        reject(new Error("Could not load Cashfree checkout. Check your connection and try again."));
       };
       document.head.appendChild(script);
     });
