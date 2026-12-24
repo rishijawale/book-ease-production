@@ -1,6 +1,11 @@
 // Invoked by a trusted scheduler with the project's secret API key in `apikey`.
-// Sending remains disabled until the Meta template is approved and the switch is set.
-const TEMPLATE = "bookease_appointment_reminder_v1";
+// Sends approved BookEase Meta WhatsApp templates for automated & manual events:
+// - artist / new_booking       -> bookease_artist_new_booking_v1 (5 slots)
+// - artist / reminder          -> bookease_artist_reminder_v1 (5 slots)
+// - customer / confirmation    -> bookease_booking_confirmation_v1 (5 slots)
+// - customer / reminder        -> bookease_appointment_reminder_v1 (5 slots)
+// - customer / thank_you       -> bookease_appointment_thankyou_v1 (4 slots)
+// - customer / payment_reminder -> bookease_payment_reminder_v1 (6 slots)
 const PHONE_NUMBER_ID = "1413821271824487";
 const GRAPH_VERSION = "v25.0";
 
@@ -8,10 +13,16 @@ type Claim = { job_id: string; token: string };
 type Prepared = {
   job_id: string;
   phone: string;
+  recipient_role: "customer" | "artist";
+  event_type: "new_booking" | "confirmation" | "reminder" | "thank_you" | "payment_reminder";
   client_name: string;
+  owner_name: string;
   business_name: string;
   service_name: string;
   appointment_at: string;
+  amount: number | string;
+  advance_paid: number | string;
+  upi_id: string;
 };
 
 const reply = (status: number, data: Record<string, unknown>) =>
@@ -59,10 +70,68 @@ function appointmentParts(value: string): [string, string] {
   ];
 }
 
-async function sendReminder(job: Prepared, token: string): Promise<{ outcome: string; messageId?: string; errorCode?: string }> {
+function formatBalance(amount: number | string, advancePaid: number | string): string {
+  const balance = Math.max(0, Number(amount ?? 0) - Number(advancePaid ?? 0));
+  const rounded = Math.round(balance * 100) / 100;
+  return `INR ${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(2)}`;
+}
+
+function buildTemplate(job: Prepared): { name: string; values: string[] } {
   const [date, time] = appointmentParts(job.appointment_at);
-  const parameters = [job.client_name, job.business_name, job.service_name, date, time]
-    .map((value) => ({ type: "text", text: String(value ?? "").trim().slice(0, 200) || "Appointment" }));
+  if (job.recipient_role === "artist" && job.event_type === "new_booking") {
+    return {
+      name: "bookease_artist_new_booking_v1",
+      values: [job.owner_name, job.client_name, job.service_name, date, time],
+    };
+  }
+  if (job.recipient_role === "artist" && job.event_type === "reminder") {
+    return {
+      name: "bookease_artist_reminder_v1",
+      values: [job.owner_name, job.client_name, job.service_name, date, time],
+    };
+  }
+  if (job.event_type === "confirmation") {
+    return {
+      name: "bookease_booking_confirmation_v1",
+      values: [job.client_name, job.business_name, job.service_name, date, time],
+    };
+  }
+  if (job.event_type === "thank_you") {
+    return {
+      name: "bookease_appointment_thankyou_v1",
+      values: [job.client_name, job.business_name, job.service_name, date],
+    };
+  }
+  if (job.event_type === "payment_reminder") {
+    const upi = String(job.upi_id ?? "").trim();
+    const paymentDetails = upi ? `UPI: ${upi}` : "Pay at the studio";
+    return {
+      name: "bookease_payment_reminder_v1",
+      values: [
+        job.client_name,
+        job.business_name,
+        job.service_name,
+        date,
+        formatBalance(job.amount, job.advance_paid),
+        paymentDetails,
+      ],
+    };
+  }
+  return {
+    name: "bookease_appointment_reminder_v1",
+    values: [job.client_name, job.business_name, job.service_name, date, time],
+  };
+}
+
+async function sendTemplateMessage(
+  job: Prepared,
+  token: string,
+): Promise<{ outcome: string; messageId?: string; errorCode?: string }> {
+  const { name, values } = buildTemplate(job);
+  const parameters = values.map((value) => ({
+    type: "text",
+    text: String(value ?? "").trim().slice(0, 200) || "Appointment",
+  }));
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
@@ -75,7 +144,7 @@ async function sendReminder(job: Prepared, token: string): Promise<{ outcome: st
         to: job.phone,
         type: "template",
         template: {
-          name: TEMPLATE,
+          name,
           language: { code: "en" },
           components: [{ type: "body", parameters }],
         },
@@ -86,7 +155,10 @@ async function sendReminder(job: Prepared, token: string): Promise<{ outcome: st
       return { outcome: "accepted", messageId: result.messages[0].id };
     }
     const code = String(result.error?.code ?? response.status).slice(0, 80);
-    return { outcome: response.status === 429 || response.status >= 500 ? "retry" : "failed", errorCode: `meta_${code}` };
+    return {
+      outcome: response.status === 429 || response.status >= 500 ? "retry" : "failed",
+      errorCode: `meta_${code}`,
+    };
   } catch {
     // The request may have reached Meta. Retrying could send a duplicate.
     return { outcome: "unknown", errorCode: "meta_response_unknown" };
@@ -124,7 +196,7 @@ Deno.serve(async (request: Request) => {
     for (const claim of claims) {
       const prepared = await rpc<Prepared[]>("prepare_whatsapp_reminder", { p_id: claim.job_id, p_token: claim.token }, key);
       if (!prepared.length) { counts.cancelled++; continue; }
-      const result = await sendReminder(prepared[0], metaToken);
+      const result = await sendTemplateMessage(prepared[0], metaToken);
       await rpc("finish_whatsapp_reminder", {
         p_id: claim.job_id,
         p_token: claim.token,

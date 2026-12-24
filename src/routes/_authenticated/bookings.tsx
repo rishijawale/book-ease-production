@@ -25,10 +25,12 @@ import { bookingMessageLabels, type BookingMessageKind } from "@/lib/booking-mes
 import { waLink, waConfirmation, waReminder, waPaymentReminder, waThankYou } from "@/lib/whatsapp";
 import { useProfile } from "@/hooks/use-profile";
 import { useEntitlements } from "@/hooks/use-entitlements";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -199,6 +201,32 @@ function BookingsPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <div className="px-2 py-1.5 text-xs font-medium text-primary">
+                              Send via BookEase WhatsApp
+                            </div>
+                            {(Object.keys(bookingMessageLabels) as BookingMessageKind[]).map(
+                              (kind) => (
+                                <DropdownMenuItem
+                                  key={`auto-${kind}`}
+                                  onSelect={async () => {
+                                    const { error } = await (supabase.rpc as unknown as (
+                                      fn: string,
+                                      args: Record<string, unknown>,
+                                    ) => Promise<{ error: { message: string } | null }>)(
+                                      "queue_manual_whatsapp_message",
+                                      { p_booking_id: b.id, p_kind: kind },
+                                    );
+                                    if (error) return toast.error(error.message);
+                                    toast.success(
+                                      `${bookingMessageLabels[kind]} queued — sends within a minute.`,
+                                    );
+                                  }}
+                                >
+                                  {bookingMessageLabels[kind]}
+                                </DropdownMenuItem>
+                              ),
+                            )}
+                            <DropdownMenuSeparator />
+                            <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
                               Open in WhatsApp
                             </div>
                             {(Object.keys(bookingMessageLabels) as BookingMessageKind[]).map(
@@ -215,7 +243,8 @@ function BookingsPage() {
                               ),
                             )}
                             <div className="max-w-64 px-2 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                              Review the prepared message in WhatsApp, then send it yourself.
+                              BookEase sends automatically via your approved templates; Open in
+                              WhatsApp lets you send directly from your phone.
                             </div>
                           </DropdownMenuContent>
                         </DropdownMenu>
