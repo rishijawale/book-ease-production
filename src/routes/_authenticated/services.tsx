@@ -31,6 +31,13 @@ export const Route = createFileRoute("/_authenticated/services")({
   component: ServicesPage,
 });
 
+function formatDuration(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return mins ? `${hours}h ${mins}m` : `${hours}h`;
+}
+
 function ServicesPage() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -92,7 +99,7 @@ function ServicesPage() {
                       <div className="font-display text-2xl">{s.name}</div>
                       <div className="text-sm text-muted-foreground">
                         {inr(s.price_inr)} · <Clock className="inline h-3 w-3" />{" "}
-                        {Math.round((s.duration_minutes / 60) * 10) / 10}h
+                        {formatDuration(s.duration_minutes)}
                       </div>
                     </div>
                     <Switch
@@ -231,17 +238,23 @@ function ServiceDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div>
-            <Label>Name</Label>
+            <Label htmlFor="service-name" className="mb-1.5 block">
+              Name
+            </Label>
             <Input
+              id="service-name"
               value={f.name}
               onChange={(e) => setF({ ...f, name: e.target.value })}
               placeholder="Bridal Makeup"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <Label>Price (₹)</Label>
+              <Label htmlFor="service-price" className="mb-1.5 block">
+                Price (₹)
+              </Label>
               <Input
+                id="service-price"
                 type="number"
                 min={0}
                 value={f.price_inr}
@@ -249,8 +262,11 @@ function ServiceDialog({
               />
             </div>
             <div>
-              <Label>Duration (mins)</Label>
+              <Label htmlFor="service-duration" className="mb-1.5 block">
+                Duration (mins)
+              </Label>
               <Input
+                id="service-duration"
                 type="number"
                 min={15}
                 value={f.duration_minutes}
@@ -259,8 +275,11 @@ function ServiceDialog({
             </div>
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="service-description" className="mb-1.5 block">
+              Description
+            </Label>
             <Textarea
+              id="service-description"
               rows={3}
               value={f.description}
               onChange={(e) => setF({ ...f, description: e.target.value })}

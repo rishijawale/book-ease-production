@@ -145,19 +145,18 @@ function ClientsPage() {
                   <button className="min-w-0 flex-1 text-left" onClick={() => setDetail(c)}>
                     <div className="flex items-center gap-1.5">
                       <div className="truncate font-display text-xl">{c.name}</div>
-                      {c.is_favorite && <Star className="h-3.5 w-3.5 fill-gold text-gold" />}
                     </div>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                       {c.phone && (
                         <span className="inline-flex items-center gap-1">
-                          <Phone className="h-3 w-3" />
+                          <Phone className="h-3 w-3 shrink-0" />
                           {c.phone}
                         </span>
                       )}
                       {c.email && (
-                        <span className="inline-flex items-center gap-1">
-                          <Mail className="h-3 w-3" />
-                          {c.email}
+                        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+                          <Mail className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{c.email}</span>
                         </span>
                       )}
                     </div>
@@ -278,24 +277,42 @@ export function ClientDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div>
-            <Label>Name</Label>
-            <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          </div>
-          <div>
-            <Label>Phone</Label>
-            <Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-          </div>
-          <div>
-            <Label>Email</Label>
+            <Label htmlFor="client-name" className="mb-1.5 block">
+              Name
+            </Label>
             <Input
+              id="client-name"
+              value={f.name}
+              onChange={(e) => setF({ ...f, name: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="client-phone" className="mb-1.5 block">
+              Phone
+            </Label>
+            <Input
+              id="client-phone"
+              value={f.phone}
+              onChange={(e) => setF({ ...f, phone: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="client-email" className="mb-1.5 block">
+              Email
+            </Label>
+            <Input
+              id="client-email"
               type="email"
               value={f.email}
               onChange={(e) => setF({ ...f, email: e.target.value })}
             />
           </div>
           <div>
-            <Label>Notes</Label>
+            <Label htmlFor="client-notes" className="mb-1.5 block">
+              Notes
+            </Label>
             <Textarea
+              id="client-notes"
               value={f.notes}
               onChange={(e) => setF({ ...f, notes: e.target.value })}
               rows={3}

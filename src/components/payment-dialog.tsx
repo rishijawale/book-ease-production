@@ -107,8 +107,9 @@ export function PaymentDialog({ booking, close }: { booking: PaymentBooking; clo
           </div>
         ) : (
           <>
-            <p>
-              Paid {inr(booking.advance_paid)} · Pending {inr(due)}
+            <p className="text-sm text-muted-foreground">
+              Paid <b className="text-foreground">{inr(booking.advance_paid)}</b> · Pending{" "}
+              <b className="text-foreground">{inr(due)}</b>
             </p>
             <form
               className="grid gap-3"
@@ -117,8 +118,10 @@ export function PaymentDialog({ booking, close }: { booking: PaymentBooking; clo
                 if (!error) void save();
               }}
             >
-              <label htmlFor="new-payment">New payment received (₹)</label>
-              <div className="flex gap-2">
+              <label htmlFor="new-payment" className="text-sm font-medium">
+                New payment received (₹)
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
                   id="new-payment"
                   type="number"
@@ -136,14 +139,17 @@ export function PaymentDialog({ booking, close }: { booking: PaymentBooking; clo
                   disabled={saving || !!error}
                   variant="outline"
                   onClick={() => change(String(due))}
+                  className="shrink-0"
                 >
                   Full balance
                 </Button>
               </div>
               {error ? (
-                <p role="alert">{error}</p>
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
               ) : (
-                <p aria-live="polite">
+                <p aria-live="polite" className="text-xs text-muted-foreground">
                   {total !== null
                     ? "Remaining after payment " +
                       inr(bookingBalance({ ...booking, advance_paid: total }))
@@ -152,7 +158,10 @@ export function PaymentDialog({ booking, close }: { booking: PaymentBooking; clo
                       : "Enter only the new amount received."}
                 </p>
               )}
-              <Button disabled={saving || total === null || !!error}>
+              <Button
+                disabled={saving || total === null || !!error}
+                className="bg-gradient-primary text-primary-foreground"
+              >
                 {saving ? "Saving…" : "Record payment"}
               </Button>
             </form>

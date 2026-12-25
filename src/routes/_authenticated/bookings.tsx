@@ -204,26 +204,63 @@ function BookingsPage() {
                               Send via BookEase WhatsApp
                             </div>
                             {(Object.keys(bookingMessageLabels) as BookingMessageKind[]).map(
-                              (kind) => (
-                                <DropdownMenuItem
-                                  key={`auto-${kind}`}
-                                  onSelect={async () => {
-                                    const { error } = await (supabase.rpc as unknown as (
-                                      fn: string,
-                                      args: Record<string, unknown>,
-                                    ) => Promise<{ error: { message: string } | null }>)(
-                                      "queue_manual_whatsapp_message",
-                                      { p_booking_id: b.id, p_kind: kind },
-                                    );
-                                    if (error) return toast.error(error.message);
-                                    toast.success(
-                                      `${bookingMessageLabels[kind]} queued — sends within a minute.`,
-                                    );
-                                  }}
-                                >
-                                  {bookingMessageLabels[kind]}
-                                </DropdownMenuItem>
-                              ),
+                              (kind) => {
+                                const balance = bookingBalance(b);
+                                const eligible =
+                                  b.status !== "cancelled" &&
+                                  (kind === "confirm" || kind === "reminder"
+                                    ? b.status === "confirmed"
+                                    : kind === "thanks"
+                                      ? b.status === "completed"
+                                      : (b.status === "confirmed" || b.status === "completed") &&
+                                        balance > 0);
+                                const hint = !eligible
+                                  ? b.status === "cancelled"
+                                    ? "Unavailable for cancelled bookings"
+                                    : kind === "thanks"
+                                      ? "Mark booking completed first"
+                                      : kind === "payment"
+                                        ? balance <= 0
+                                          ? "No pending balance"
+                                          : "Confirm booking first"
+                                        : "Confirm booking first"
+                                  : undefined;
+                                return (
+                                  <DropdownMenuItem
+                                    key={`auto-${kind}`}
+                                    disabled={!eligible}
+                                    title={hint}
+                                    onSelect={async () => {
+                                      const { error } = await (supabase.rpc as unknown as (
+                                        fn: string,
+                                        args: Record<string, unknown>,
+                                      ) => Promise<{ error: { message: string } | null }>)(
+                                        "queue_manual_whatsapp_message",
+                                        { p_booking_id: b.id, p_kind: kind },
+                                      );
+                                      if (error) return toast.error(error.message);
+                                      toast.success(
+                                        `${bookingMessageLabels[kind]} queued — sends within a minute.`,
+                                      );
+                                    }}
+                                  >
+                                    <span className="flex w-full items-center justify-between gap-3">
+                                      <span>{bookingMessageLabels[kind]}</span>
+                                      {!eligible && (
+                                        <span className="text-[10px] text-muted-foreground">
+                                          {kind === "payment" && balance <= 0
+                                            ? "Paid"
+                                            : b.status === "cancelled"
+                                              ? "Cancelled"
+                                              : kind === "thanks"
+                                                ? "Complete first"
+                                                : "Confirm first"}
+                                        </span>
+                                      )}
+                                    </span>
+                                  </DropdownMenuItem>
+                                );
+                              },
                             )}
                             <DropdownMenuSeparator />
                             <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">

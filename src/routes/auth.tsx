@@ -54,9 +54,9 @@ function AuthPage() {
           <p className="font-display text-4xl leading-tight">
             "Booking a bride used to take an hour of texts. Now it's under a minute."
           </p>
-          <p className="mt-4 text-sm text-muted-foreground">— Anaya, Bridal Makeup Artist, Delhi</p>
+          <p className="mt-4 text-sm text-[#f5dabc]/85">— Anaya, Bridal Makeup Artist, Delhi</p>
         </div>
-        <div className="text-xs text-muted-foreground">© {new Date().getFullYear()} BookEase</div>
+        <div className="text-xs text-[#f5dabc]/70">© {new Date().getFullYear()} BookEase</div>
       </div>
 
       <div className="flex items-center justify-center p-6">

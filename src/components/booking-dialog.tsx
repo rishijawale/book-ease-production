@@ -1,6 +1,6 @@
 import type { Tables } from "@/integrations/supabase/types";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -382,7 +382,7 @@ export function BookingDialog({
               </button>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Client name">
               <Input
                 value={f.client_name}
@@ -477,7 +477,7 @@ export function BookingDialog({
             )}
           </Field>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Date">
               <Input
                 type="date"
@@ -516,7 +516,7 @@ export function BookingDialog({
             />
           </Field>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Amount (₹)">
               <Input
                 type="number"
@@ -611,10 +611,14 @@ export function BookingDialog({
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  const child = isValidElement<{ id?: string }>(children) ? cloneElement(children, { id }) : children;
   return (
     <div>
-      <Label className="mb-1.5 block text-xs">{label}</Label>
-      {children}
+      <Label htmlFor={isValidElement(children) ? id : undefined} className="mb-1.5 block text-xs">
+        {label}
+      </Label>
+      {child}
     </div>
   );
 }
