@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@ta
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
+import { SupportButton } from "@/components/support-button";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -22,5 +23,10 @@ function AuthedShell() {
       nav({ to: "/onboarding", replace: true });
     }
   }, [isLoading, data, pathname, nav]);
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <SupportButton />
+    </>
+  );
 }
