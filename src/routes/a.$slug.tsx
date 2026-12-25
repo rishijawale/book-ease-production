@@ -315,17 +315,10 @@ function ActiveBookingPage() {
                 />
               </div>
               <p className="mt-3 font-display text-2xl">{inr(confirmation.advance_due)}</p>
-              <p className="break-all text-muted-foreground">UPI ID: {profile.upi_id}</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Scan with any UPI app such as Google Pay, PhonePe, Paytm or BHIM.
-              </p>
-              <Button asChild className="mt-3 w-full sm:hidden">
-                <a href={upiLink}>Pay {inr(confirmation.advance_due)} with a UPI app</a>
+              <p className="break-all text-xs text-muted-foreground">UPI ID: {profile.upi_id}</p>
+              <Button asChild className="mt-4 w-full bg-gradient-primary text-primary-foreground">
+                <a href={upiLink}>Pay {inr(confirmation.advance_due)}</a>
               </Button>
-              <p className="mt-3 text-xs text-muted-foreground">
-                Paying now is optional. Your request is already with the artist, who will mark the
-                advance as received after checking the payment.
-              </p>
             </section>
           )}
         </Card>
