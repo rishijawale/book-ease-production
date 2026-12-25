@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { LegalLinks } from "@/components/legal-links";
 
 export const SUPPORT_EMAIL = "createscreative.in@gmail.com";
-export const POLICY_UPDATED = "22 December 2026";
+export const OWNER_NAME = "Chirag Sanjay Gadiya";
+export const POLICY_UPDATED = "25 December 2026";
 
 export function LegalPage({
   title,
@@ -53,7 +54,7 @@ export function LegalPage({
       <footer className="border-t border-border/70">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground">
           <span>
-            © {new Date().getFullYear()} BookEase · For makeup &amp; mehendi artists in India
+            © {new Date().getFullYear()} BookEase · Owned &amp; operated by {OWNER_NAME}
           </span>
           <LegalLinks />
         </div>

@@ -2,7 +2,7 @@
 // sync with the public /privacy route when the policy changes.
 const policy = `BookEase Privacy Policy
 
-Last updated: 22 December 2026
+Last updated: 25 December 2026
 
 How BookEase handles information from professionals and customers who book through their pages.
 
@@ -28,7 +28,7 @@ Professionals may update their profile in BookEase. To request access to, correc
 
 Changes and contact
 
-We may update this policy as the service changes. The date above shows its last revision. Contact CreatesCreative about privacy at createscreative.in@gmail.com.
+We may update this policy as the service changes. The date above shows its last revision. Contact Chirag Sanjay Gadiya (CreatesCreative) about privacy at createscreative.in@gmail.com.
 `;
 
 Deno.serve((request: Request) => {

@@ -1,5 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LegalPage, LegalSection, PlanPriceTable, SUPPORT_EMAIL } from "@/components/legal-page";
+import {
+  LegalPage,
+  LegalSection,
+  OWNER_NAME,
+  PlanPriceTable,
+  SUPPORT_EMAIL,
+} from "@/components/legal-page";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({ meta: [{ title: "Terms & Conditions — BookEase" }] }),
@@ -14,7 +20,8 @@ function Terms() {
     >
       <LegalSection title="The service">
         <p>
-          BookEase is operated by CreatesCreative. It helps beauty professionals manage services,
+          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). It
+          helps beauty professionals manage services,
           appointments, clients, and related communications. A booking made through a professional's
           page is between that professional and the customer; BookEase provides the booking
           software.

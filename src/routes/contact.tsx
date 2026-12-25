@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LegalPage, LegalSection, SUPPORT_EMAIL } from "@/components/legal-page";
+import { LegalPage, LegalSection, OWNER_NAME, SUPPORT_EMAIL } from "@/components/legal-page";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [{ title: "Contact Us — BookEase" }] }),
@@ -14,7 +14,7 @@ function Contact() {
     >
       <LegalSection title="Email support">
         <p>
-          BookEase is operated by CreatesCreative. Email{" "}
+          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). Email{" "}
           <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>{" "}

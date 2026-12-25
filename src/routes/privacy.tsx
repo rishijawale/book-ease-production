@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegalPage, LegalSection, SUPPORT_EMAIL } from "@/components/legal-page";
+import { LegalPage, LegalSection, OWNER_NAME, SUPPORT_EMAIL } from "@/components/legal-page";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({ meta: [{ title: "Privacy Policy — BookEase" }] }),
@@ -60,7 +60,7 @@ function Privacy() {
       <LegalSection title="Changes and contact">
         <p>
           We may update this policy as the service changes. The date above shows its last revision.
-          Contact CreatesCreative about privacy at{" "}
+          Contact {OWNER_NAME} (CreatesCreative) about privacy at{" "}
           <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>

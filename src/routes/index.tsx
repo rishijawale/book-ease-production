@@ -110,7 +110,7 @@ function Landing() {
       </main>
       <footer>
         <b>BookEase</b>
-        <span>For makeup &amp; mehendi artists in India</span>
+        <span>Owned &amp; operated by Chirag Sanjay Gadiya</span>
         <LegalLinks />
       </footer>
     </div>
