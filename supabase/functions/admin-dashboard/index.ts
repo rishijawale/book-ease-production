@@ -1,6 +1,7 @@
 // Read-only platform overview. All reads happen after Supabase validates the caller.
 const allowedOrigins = new Set([
   "https://bookease.live",
+  "https://www.bookease.live",
   "https://book-ease-production.rushikeshjawale2006.workers.dev",
   "http://localhost:3000",
   "http://localhost:5173",
