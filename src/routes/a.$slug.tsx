@@ -629,12 +629,12 @@ function ActiveBookingPage() {
                   onChange={(e) => setF({ ...f, notes: e.target.value })}
                 />
               </F>
-              <label className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3.5 text-sm transition-colors hover:border-primary/40">
                 <input
                   type="checkbox"
                   checked={f.whatsapp_opt_in}
                   onChange={(e) => setF({ ...f, whatsapp_opt_in: e.target.checked })}
-                  className="mt-1 accent-primary"
+                  className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-primary"
                 />
                 <span>Send me WhatsApp reminders about this appointment 24 hours and 2 hours before it starts. I can opt out by replying STOP. Optional.</span>
               </label>

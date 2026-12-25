@@ -185,13 +185,13 @@ function SettingsPage() {
             to enable them.
           </p>
         )}
-        <label className="mt-4 flex items-center gap-3 text-sm">
+        <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3.5 text-sm transition-colors hover:border-primary/40">
           <input
             type="checkbox"
             checked={reminders.data ?? false}
             disabled={!canUseWhatsApp || reminders.isPending || reminders.isError || savingReminders}
             onChange={(e) => changeReminders(e.target.checked)}
-            className="accent-primary"
+            className="h-5 w-5 shrink-0 cursor-pointer rounded accent-primary disabled:cursor-not-allowed"
           />
           Enable reminders for my bookings
         </label>
