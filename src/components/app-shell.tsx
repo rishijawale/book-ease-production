@@ -19,6 +19,7 @@ import {
   CalendarCheck2,
   Copy,
   Lock,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,7 +31,8 @@ import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
 import { useEntitlements } from "@/hooks/use-entitlements";
 import { PlanBanner } from "@/components/plan-banner";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { hasAdminAccess } from "@/lib/admin";
 
 export const studioNav = [
   ["Dashboard", LayoutGrid, "/dashboard"],
@@ -56,6 +58,13 @@ export function StudioRail({
 }) {
   const { data } = useProfile();
   const profile = data?.profile;
+  const admin = useQuery({
+    queryKey: ["admin-access", data?.user?.id],
+    queryFn: hasAdminAccess,
+    enabled: !!data?.user?.id,
+    staleTime: 300_000,
+    retry: false,
+  });
   const { pathname } = useLocation();
   const links = studioNav.map(([label, Icon, to]) => (
     <Link
@@ -89,7 +98,15 @@ export function StudioRail({
       >
         <ChevronsLeft />
       </button>
-      <nav aria-label="Main navigation">{links}</nav>
+      <nav aria-label="Main navigation">
+        {links}
+        {admin.data && (
+          <Link to="/admin" aria-label="BookEase admin" title="BookEase admin">
+            <ShieldCheck />
+            <span>Admin</span>
+          </Link>
+        )}
+      </nav>
       <Link
         to="/settings"
         className="settings"
@@ -112,6 +129,13 @@ export function StudioRail({
 }
 function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
   const { data } = useProfile();
+  const admin = useQuery({
+    queryKey: ["admin-access", data?.user?.id],
+    queryFn: hasAdminAccess,
+    enabled: !!data?.user?.id,
+    staleTime: 300_000,
+    retry: false,
+  });
   const { data: entitlement } = useEntitlements();
   const canUsePublicPage = entitlement ? entitlement.has_solo_access : true;
   const p = data?.profile;
@@ -137,6 +161,9 @@ function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
           {nav.map((item) => (
             <NavItem key={item.to} {...item} onNavigate={onNavigate} />
           ))}
+          {admin.data && (
+            <NavItem to="/admin" label="Admin" icon={ShieldCheck} onNavigate={onNavigate} />
+          )}
         </ul>
       </nav>
 
