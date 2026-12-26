@@ -1,4 +1,4 @@
-// Read-only platform overview. All reads happen after Supabase validates the caller.
+// Platform operations. Every read and write requires a validated Supabase admin session.
 const allowedOrigins = new Set([
   "https://bookease.live",
   "https://www.bookease.live",
@@ -23,7 +23,7 @@ function respond(request: Request, status: number, data: unknown): Response {
       "access-control-allow-headers",
       "authorization, apikey, content-type, x-client-info",
     );
-    headers.set("access-control-allow-methods", "GET, OPTIONS");
+    headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
   }
   return new Response(JSON.stringify(data), { status, headers });
 }
@@ -52,6 +52,7 @@ type Profile = {
   business_name: string | null;
   owner_name: string | null;
   slug: string | null;
+  city: string | null;
   created_at: string;
   effective_plan?: string;
 };
@@ -60,6 +61,9 @@ type Subscription = {
   plan_id: string | null;
   status: string;
   current_period_end: string | null;
+  cashfree_subscription_status: string | null;
+  last_payment_at: string | null;
+  last_payment_error: string | null;
 };
 type Booking = {
   id: string;
@@ -85,10 +89,30 @@ type Order = {
   amount_paise: number;
   created_at: string;
 };
+type Grant = {
+  user_id: string;
+  expires_at: string;
+  reason: string;
+  revoked_at: string | null;
+};
+type Note = {
+  id: string;
+  artist_id: string;
+  body: string;
+  created_at: string;
+};
+type Activity = {
+  id: string;
+  artist_id: string;
+  action: string;
+  details: Record<string, unknown>;
+  created_at: string;
+};
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return respond(request, 200, {});
-  if (request.method !== "GET") return respond(request, 405, { error: "method_not_allowed" });
+  if (request.method !== "GET" && request.method !== "POST")
+    return respond(request, 405, { error: "method_not_allowed" });
   const base = Deno.env.get("SUPABASE_URL") ?? "";
   let key = "";
   try {
@@ -114,35 +138,86 @@ Deno.serve(async (request) => {
       `platform_admins?select=user_id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
     );
     if (admins.length !== 1) return respond(request, 403, { error: "admin_only" });
+    if (request.method === "POST") {
+      let input: { artist_id?: string; action?: string; payload?: Record<string, unknown> };
+      try {
+        input = await request.json();
+      } catch {
+        return respond(request, 400, { error: "invalid_json" });
+      }
+      if (!input.artist_id || !input.action || !/^[0-9a-f-]{36}$/i.test(input.artist_id))
+        return respond(request, 400, { error: "invalid_action" });
+      const allowedActions = new Set([
+        "grant_solo",
+        "revoke_solo",
+        "business_name",
+        "owner_name",
+        "city",
+        "add_note",
+      ]);
+      if (!allowedActions.has(input.action))
+        return respond(request, 400, { error: "unsupported_action" });
+      const result = await fetch(`${base}/rest/v1/rpc/admin_manage_artist`, {
+        method: "POST",
+        headers: { apikey: key, "content-type": "application/json" },
+        body: JSON.stringify({
+          p_actor: user.id,
+          p_artist: input.artist_id,
+          p_action: input.action,
+          p_payload: input.payload ?? {},
+        }),
+      });
+      if (!result.ok) {
+        const details = (await result.json().catch(() => ({}))) as { message?: string };
+        return respond(request, 400, { error: details.message ?? "action_failed" });
+      }
+      return respond(request, 200, { ok: true });
+    }
     if (new URL(request.url).searchParams.get("mode") === "access")
       return respond(request, 200, { admin: true });
-    const [artists, subscriptions, bookings, messages, orders] = await Promise.all([
-      readRows<Profile>(
-        base,
-        key,
-        "profiles?select=id,business_name,owner_name,slug,created_at&order=created_at.desc&limit=100",
-      ),
-      readRows<Subscription>(
-        base,
-        key,
-        "subscriptions?select=user_id,plan_id,status,current_period_end&limit=100",
-      ),
-      readRows<Booking>(
-        base,
-        key,
-        "bookings?select=id,user_id,booking_date,status,created_at&order=created_at.desc&limit=50",
-      ),
-      readRows<Message>(
-        base,
-        key,
-        "whatsapp_reminder_jobs?select=id,user_id,booking_id,recipient_role,event_type,status,error_code,updated_at&order=updated_at.desc&limit=50",
-      ),
-      readRows<Order>(
-        base,
-        key,
-        "billing_orders?select=id,user_id,status,amount_paise,created_at&order=created_at.desc&limit=50",
-      ),
-    ]);
+    const [artists, subscriptions, bookings, messages, orders, grants, notes, activity] =
+      await Promise.all([
+        readRows<Profile>(
+          base,
+          key,
+          "profiles?select=id,business_name,owner_name,city,slug,created_at&order=created_at.desc&limit=100",
+        ),
+        readRows<Subscription>(
+          base,
+          key,
+          "subscriptions?select=user_id,plan_id,status,current_period_end,cashfree_subscription_status,last_payment_at,last_payment_error&limit=100",
+        ),
+        readRows<Booking>(
+          base,
+          key,
+          "bookings?select=id,user_id,booking_date,status,created_at&order=created_at.desc&limit=50",
+        ),
+        readRows<Message>(
+          base,
+          key,
+          "whatsapp_reminder_jobs?select=id,user_id,booking_id,recipient_role,event_type,status,error_code,updated_at&order=updated_at.desc&limit=50",
+        ),
+        readRows<Order>(
+          base,
+          key,
+          "billing_orders?select=id,user_id,status,amount_paise,created_at&order=created_at.desc&limit=50",
+        ),
+        readRows<Grant>(
+          base,
+          key,
+          "admin_complimentary_access?select=user_id,expires_at,reason,revoked_at&limit=100",
+        ),
+        readRows<Note>(
+          base,
+          key,
+          "admin_artist_notes?select=id,artist_id,body,created_at&order=created_at.desc&limit=100",
+        ),
+        readRows<Activity>(
+          base,
+          key,
+          "admin_activity?select=id,artist_id,action,details,created_at&order=created_at.desc&limit=50",
+        ),
+      ]);
     const plans = await Promise.all(artists.map((artist) => effectivePlan(base, key, artist.id)));
     artists.forEach((artist, index) => {
       artist.effective_plan = plans[index];
@@ -153,6 +228,9 @@ Deno.serve(async (request) => {
       bookings,
       messages,
       orders,
+      grants,
+      notes,
+      activity,
       generated_at: new Date().toISOString(),
     });
   } catch (error) {

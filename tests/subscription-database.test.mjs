@@ -563,5 +563,66 @@ test("subscription billing lifecycle", async (t) => {
     assert.equal(e.has_solo_access, false);
   });
 
+  await t.test("admin complimentary access changes entitlement without changing Cashfree billing", async () => {
+    const adminId = "f8756a63-fc3e-47a4-96de-6cbe19f60cea";
+    const chiragId = "76ac5db8-7993-4191-9dcc-470e208e2c44";
+    await db.query("INSERT INTO auth.users(id) VALUES ($1), ($2)", [adminId, chiragId]);
+    for (const file of [
+      "20261225090000_bookease_admin_access.sql",
+      "20261225120000_admin_operations.sql",
+    ]) {
+      await db.exec(await readFile(new URL("supabase/migrations/" + file, root), "utf8"));
+    }
+    await expireTrial(newUser);
+    assert.equal((await entitlement(newUser)).plan, "free");
+    await assert.rejects(
+      asService(() =>
+        db.query("select public.admin_manage_artist($1,$2,'grant_solo',$3::jsonb)", [
+          newUser, newUser, JSON.stringify({ days: 7, reason: "Unauthorized grant" }),
+        ])
+      ),
+      /admin_only/,
+    );
+    await assert.rejects(
+      asUser(newUser, () =>
+        db.query("select public.admin_manage_artist($1,$2,'grant_solo',$3::jsonb)", [
+          adminId, newUser, JSON.stringify({ days: 7, reason: "Support adjustment" }),
+        ])
+      ),
+      /permission denied/,
+    );
+    await asService(() =>
+      db.query("select public.admin_manage_artist($1,$2,'grant_solo',$3::jsonb)", [
+        adminId, newUser, JSON.stringify({ days: 7, reason: "Support adjustment" }),
+      ])
+    );
+    let e = await entitlement(newUser);
+    assert.equal(e.plan, "solo");
+    assert.equal(e.is_complimentary, true);
+    assert.equal(e.has_billing_subscription, false);
+    await asService(() =>
+      db.query("select public.admin_manage_artist($1,$2,'revoke_solo',$3::jsonb)", [
+        adminId, newUser, JSON.stringify({ reason: "Support adjustment ended" }),
+      ])
+    );
+    e = await entitlement(newUser);
+    assert.equal(e.plan, "free");
+    assert.equal(e.is_complimentary, false);
+    await asService(() =>
+      db.query("select public.admin_manage_artist($1,$2,'city',$3::jsonb)", [
+        adminId, newUser, JSON.stringify({ value: "Pune" }),
+      ])
+    );
+    await asService(() =>
+      db.query("select public.admin_manage_artist($1,$2,'add_note',$3::jsonb)", [
+        adminId, newUser, JSON.stringify({ body: "Support follow-up" }),
+      ])
+    );
+    assert.equal((await db.query("select city from public.profiles where id=$1", [newUser])).rows[0].city, "Pune");
+    assert.equal((await db.query("select body from public.admin_artist_notes where artist_id=$1", [newUser])).rows[0].body, "Support follow-up");
+    const audit = await db.query("select action from public.admin_activity order by created_at");
+    assert.deepEqual(audit.rows.map((r) => r.action), ["grant_solo", "revoke_solo", "city", "add_note"]);
+  });
+
   await db.close();
 });
