@@ -7,6 +7,8 @@ export type AdminOverview = {
     business_name: string | null;
     owner_name: string | null;
     city: string | null;
+    email: string | null;
+    phone: string | null;
     slug: string | null;
     created_at: string;
     effective_plan?: string;

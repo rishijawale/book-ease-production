@@ -36,6 +36,25 @@ async function readRows<T>(base: string, key: string, path: string): Promise<T[]
   return (await response.json()) as T[];
 }
 
+async function artistContacts(
+  base: string,
+  key: string,
+): Promise<
+  Array<{
+    user_id: string;
+    email: string | null;
+    phone: string | null;
+  }>
+> {
+  const response = await fetch(`${base}/rest/v1/rpc/admin_artist_contacts`, {
+    method: "POST",
+    headers: { apikey: key, "content-type": "application/json" },
+    body: "{}",
+  });
+  if (!response.ok) throw new Error(`contacts_read_${response.status}`);
+  return await response.json();
+}
+
 async function effectivePlan(base: string, key: string, userId: string): Promise<string> {
   const response = await fetch(`${base}/rest/v1/rpc/get_user_entitlement`, {
     method: "POST",
@@ -53,6 +72,8 @@ type Profile = {
   owner_name: string | null;
   slug: string | null;
   city: string | null;
+  email?: string | null;
+  phone?: string | null;
   created_at: string;
   effective_plan?: string;
 };
@@ -175,7 +196,7 @@ Deno.serve(async (request) => {
     }
     if (new URL(request.url).searchParams.get("mode") === "access")
       return respond(request, 200, { admin: true });
-    const [artists, subscriptions, bookings, messages, orders, grants, notes, activity] =
+    const [artists, subscriptions, bookings, messages, orders, grants, notes, activity, contacts] =
       await Promise.all([
         readRows<Profile>(
           base,
@@ -217,10 +238,14 @@ Deno.serve(async (request) => {
           key,
           "admin_activity?select=id,artist_id,action,details,created_at&order=created_at.desc&limit=50",
         ),
+        artistContacts(base, key),
       ]);
+    const contactById = new Map(contacts.map((row) => [row.user_id, row]));
     const plans = await Promise.all(artists.map((artist) => effectivePlan(base, key, artist.id)));
     artists.forEach((artist, index) => {
       artist.effective_plan = plans[index];
+      artist.email = contactById.get(artist.id)?.email ?? null;
+      artist.phone = contactById.get(artist.id)?.phone ?? null;
     });
     return respond(request, 200, {
       artists,

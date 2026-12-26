@@ -67,7 +67,7 @@ function AdminPage() {
   const grantActive = !!grant && !grant.revoked_at && new Date(grant.expires_at) > new Date();
   const selectedPlan = data.subscriptions.find((row) => row.user_id === selected?.id);
   const filteredArtists = data.artists.filter((row) =>
-    [row.business_name, row.owner_name, row.city, row.slug]
+    [row.business_name, row.owner_name, row.email, row.phone, row.city, row.slug]
       .filter(Boolean)
       .join(" ")
       .toLowerCase()
@@ -133,14 +133,17 @@ function AdminPage() {
             aria-label="Search artists"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search studio, owner, city or booking page"
+            placeholder="Search studio, name, email, phone, city or booking page"
             className="w-full rounded-lg border bg-card px-4 py-3 text-sm sm:max-w-md"
           />
           <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[620px] text-left text-sm">
+            <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-muted">
                 <tr>
-                  <th className="p-3">Artist</th>
+                  <th className="p-3">Name</th>
+                  <th className="p-3">Email</th>
+                  <th className="p-3">Phone</th>
+                  <th className="p-3">Studio</th>
                   <th className="p-3">Booking page</th>
                   <th className="p-3">Billing status</th>
                   <th className="p-3">Plan</th>
@@ -155,14 +158,10 @@ function AdminPage() {
                       key={artist.id}
                       className={selected?.id === artist.id ? "border-t bg-primary/5" : "border-t"}
                     >
-                      <td className="p-3">
-                        <span className="font-medium">
-                          {artist.business_name ?? "Unnamed studio"}
-                        </span>
-                        <span className="block text-muted-foreground">
-                          {artist.owner_name ?? "—"}
-                        </span>
-                      </td>
+                      <td className="p-3 font-medium">{artist.owner_name ?? "—"}</td>
+                      <td className="p-3">{artist.email ?? "—"}</td>
+                      <td className="p-3">{artist.phone ?? "—"}</td>
+                      <td className="p-3">{artist.business_name ?? "Unnamed studio"}</td>
                       <td className="p-3">{artist.slug ? `/a/${artist.slug}` : "—"}</td>
                       <td className="p-3">{plan?.status ?? "No record"}</td>
                       <td className="p-3">{artist.effective_plan ?? "Unknown"}</td>
