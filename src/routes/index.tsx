@@ -3,6 +3,7 @@ import { Flower2, CalendarDays, MessageCircle, Wallet, ArrowUpRight, Check } fro
 import styles from "./-landing.module.css";
 import { useProfile } from "@/hooks/use-profile";
 import { LegalLinks } from "@/components/legal-links";
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/components/legal-page";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -225,7 +226,11 @@ function Landing() {
       </main>
       <footer>
         <b>BookEase</b>
-        <span>© {new Date().getFullYear()} BookEase · Owned &amp; operated by Chirag Sanjay Gadiya</span>
+        <span>
+          © {new Date().getFullYear()} BookEase · Owned &amp; operated by Chirag Sanjay Gadiya ·{" "}
+          <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a> ·{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        </span>
         <LegalLinks />
       </footer>
     </div>

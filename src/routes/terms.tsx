@@ -6,6 +6,8 @@ import {
   OWNER_NAME,
   PlanPriceTable,
   SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_HREF,
 } from "@/components/legal-page";
 
 export const Route = createFileRoute("/terms")({
@@ -96,6 +98,10 @@ function Terms() {
           For account, billing, or service questions, email{" "}
           <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
+          </a>{" "}
+          or call{" "}
+          <a className="text-primary underline" href={SUPPORT_PHONE_HREF}>
+            {SUPPORT_PHONE}
           </a>
           .
         </p>

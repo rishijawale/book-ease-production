@@ -6,6 +6,8 @@ import {
   LegalSection,
   OWNER_NAME,
   SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_HREF,
 } from "@/components/legal-page";
 
 export const Route = createFileRoute("/contact")({
@@ -30,13 +32,28 @@ function Contact() {
           <strong>Customers Served:</strong> Independent makeup artists, bridal stylists, and
           mehendi artists in India
           <br />
+          <strong>Phone:</strong>{" "}
+          <a className="text-primary underline" href={SUPPORT_PHONE_HREF}>
+            {SUPPORT_PHONE}
+          </a>
+          <br />
+          <strong>Email:</strong>{" "}
+          <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>
+          <br />
           <strong>Support Hours:</strong> Monday – Saturday, 10:00 AM – 6:00 PM IST (typical
           response within 1–2 business days)
         </p>
       </LegalSection>
-      <LegalSection title="Email support">
+      <LegalSection title="Phone &amp; email support">
         <p>
-          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). Email{" "}
+          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). Call us
+          at{" "}
+          <a className="text-primary underline" href={SUPPORT_PHONE_HREF}>
+            {SUPPORT_PHONE}
+          </a>{" "}
+          during support hours or email{" "}
           <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>{" "}
