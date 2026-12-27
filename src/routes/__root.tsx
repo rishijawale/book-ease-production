@@ -77,17 +77,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BookEase — Bookings for Makeup & Mehendi Artists" },
+      { title: "BookEase — Booking Management Software (SaaS) for Artists" },
       {
         name: "description",
         content:
-          "The all-in-one booking, client and payment studio for freelance makeup and mehendi artists in India. No more spreadsheets.",
+          "BookEase is a SaaS booking, client, and payment tracking software subscription for independent makeup and mehendi artists in India. Free plan ₹0; Solo ₹399/30 days or ₹3,999/year.",
       },
-      { name: "author", content: "BookEase" },
-      { property: "og:title", content: "BookEase — Bookings for Makeup & Mehendi Artists" },
+      { name: "author", content: "BookEase — Chirag Sanjay Gadiya" },
+      {
+        property: "og:title",
+        content: "BookEase — Booking Management Software (SaaS) for Artists",
+      },
       {
         property: "og:description",
-        content: "Manage bookings, clients, payments and WhatsApp — all in one place.",
+        content:
+          "Cloud-based booking, client directory, advance tracking, and WhatsApp reminders for freelance makeup & mehendi artists. Plans from ₹0.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

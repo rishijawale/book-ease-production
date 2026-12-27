@@ -1,5 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LegalPage, LegalSection, OWNER_NAME, SUPPORT_EMAIL } from "@/components/legal-page";
+import {
+  BUSINESS_CATEGORY,
+  BUSINESS_NAME,
+  LegalPage,
+  LegalSection,
+  OWNER_NAME,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_HREF,
+} from "@/components/legal-page";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [{ title: "Contact Us — BookEase" }] }),
@@ -12,9 +21,39 @@ function Contact() {
       title="Contact Us"
       description="Support for BookEase accounts, bookings, subscriptions, and privacy requests."
     >
-      <LegalSection title="Email support">
+      <LegalSection title="Business details">
         <p>
-          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). Email{" "}
+          <strong>Brand / Product:</strong> {BUSINESS_NAME}
+          <br />
+          <strong>Owned &amp; Operated By:</strong> {OWNER_NAME} (CreatesCreative)
+          <br />
+          <strong>Business Category:</strong> {BUSINESS_CATEGORY}
+          <br />
+          <strong>Customers Served:</strong> Independent makeup artists, bridal stylists, and
+          mehendi artists in India
+          <br />
+          <strong>Phone:</strong>{" "}
+          <a className="text-primary underline" href={SUPPORT_PHONE_HREF}>
+            {SUPPORT_PHONE}
+          </a>
+          <br />
+          <strong>Email:</strong>{" "}
+          <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>
+          <br />
+          <strong>Support Hours:</strong> Monday – Saturday, 10:00 AM – 6:00 PM IST (typical
+          response within 1–2 business days)
+        </p>
+      </LegalSection>
+      <LegalSection title="Phone &amp; email support">
+        <p>
+          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). Call us
+          at{" "}
+          <a className="text-primary underline" href={SUPPORT_PHONE_HREF}>
+            {SUPPORT_PHONE}
+          </a>{" "}
+          during support hours or email{" "}
           <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>{" "}
@@ -30,6 +69,16 @@ function Contact() {
           If you booked an appointment with a professional through BookEase, contact that
           professional directly about the service, appointment changes, or a payment made to them.
           For a technical issue with the booking page, email us.
+        </p>
+      </LegalSection>
+      <LegalSection title="Grievance redressal">
+        <p>
+          For unresolved billing, refund, or privacy concerns, email{" "}
+          <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          with the subject line <strong>Grievance — BookEase</strong>. Complaints are acknowledged
+          within 2 business days and addressed in accordance with applicable Indian law.
         </p>
       </LegalSection>
       <LegalSection title="Policies">

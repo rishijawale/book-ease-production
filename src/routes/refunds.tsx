@@ -51,8 +51,9 @@ function Refunds() {
             {SUPPORT_EMAIL}
           </a>{" "}
           with your account email, payment date, amount, and transaction reference. Do not email
-          card numbers, UPI PINs, or passwords. Approved refunds are returned through the original
-          payment method where supported; timing depends on the payment provider and bank.
+          card numbers, UPI PINs, or passwords. Approved refunds are initiated within{" "}
+          <strong>5–7 business days</strong> to the original payment method where supported; final
+          credit timing depends on your bank or UPI provider.
         </p>
       </LegalSection>
       <LegalSection title="Free plan and trial">

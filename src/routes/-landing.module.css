@@ -75,15 +75,31 @@
   padding: 4vw 0 6vw;
 }
 .hero h1 {
-  font-size: clamp(46px, 5.8vw, 85px);
-  line-height: 1.02;
+  font-size: clamp(42px, 5vw, 74px);
+  line-height: 1.04;
 }
-.hero p {
-  max-width: 455px;
-  font-size: clamp(16px, 1.4vw, 20px);
+.eyebrow,
+.sectionEyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #772544;
+  margin-bottom: 14px;
+}
+.hero .eyebrow {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #77254433;
+  background: #fffdf8;
+}
+.hero p:not(.eyebrow) {
+  max-width: 480px;
+  font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.6;
-  margin: 26px 0 32px;
-  opacity: 0.8;
+  margin: 22px 0 30px;
+  opacity: 0.86;
 }
 .actions {
   flex-wrap: wrap;
@@ -147,12 +163,25 @@
   box-shadow: 0 5px 15px #36051d40;
   gap: 8px;
 }
+.previewCaption {
+  position: absolute;
+  left: 6%;
+  top: 6%;
+  background: #fff9f0e6;
+  color: #46172d;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px #36051d2e;
+}
 .features {
   border-top: 1px solid #46172d33;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4vw;
-  padding: 40px 0 60px;
+  padding: 40px 0 50px;
 }
 .features h2 {
   font-size: 21px;
@@ -165,6 +194,136 @@
 }
 .features svg {
   color: #772544;
+}
+.aboutStrip {
+  border-top: 1px solid #46172d33;
+  padding: 44px 0;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.aboutStrip h2,
+.pricingHeader h2 {
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.aboutStrip p,
+.pricingHeader p {
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.86;
+}
+.scopeNote {
+  background: #fffdf8;
+  border: 1px solid #77254433;
+  border-radius: 18px;
+  padding: 20px 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #46172d;
+}
+.pricing {
+  border-top: 1px solid #46172d33;
+  padding: 48px 0 60px;
+}
+.pricingHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.pricingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #772544;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.planCard {
+  background: #fffdf8;
+  border: 1px solid #7725442e;
+  border-radius: 20px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.planCardFeatured {
+  background: linear-gradient(155deg, #781c3d, #4f0e29);
+  border-color: #4f0e29;
+  color: #fffdf8;
+}
+.planCard h3 {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+.planPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.planPrice strong {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.planPrice span {
+  font-size: 13px;
+  opacity: 0.78;
+}
+.planSummary {
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.planCard ul {
+  list-style: none;
+  padding: 12px 0 0;
+  margin: 0;
+  border-top: 1px solid currentColor;
+  border-top-color: #77254422;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.planCardFeatured ul {
+  border-top-color: #ffffff33;
+}
+.planCard li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.planCard li svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.pricingFootnote {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0.8;
+  text-align: center;
+}
+.pricingFootnote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: inherit;
 }
 .page footer {
   border-top: 1px solid #8885;
@@ -184,6 +343,13 @@
   }
   .features {
     gap: 22px;
+  }
+  .aboutStrip {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .planGrid {
+    grid-template-columns: repeat(2, 1fr);
   }
   .page nav {
     gap: 14px;
@@ -211,6 +377,9 @@
     display: none;
   }
   .features {
+    grid-template-columns: 1fr;
+  }
+  .planGrid {
     grid-template-columns: 1fr;
   }
   .stamp {
