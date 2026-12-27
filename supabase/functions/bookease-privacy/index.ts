@@ -2,7 +2,7 @@
 // sync with the public /privacy route when the policy changes.
 const policy = `BookEase Privacy Policy
 
-Last updated: 25 December 2026
+Last updated: 27 December 2026
 
 How BookEase handles information from professionals and customers who book through their pages.
 

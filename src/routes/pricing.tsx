@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
 import { useEntitlements } from "@/hooks/use-entitlements";
 import { LegalLinks } from "@/components/legal-links";
+import { BUSINESS_CATEGORY, OWNER_NAME } from "@/components/legal-page";
 import {
   BillingError,
   PLAN_PRICES,
@@ -309,12 +310,19 @@ function Pricing() {
         </section>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          Prices in Indian Rupees. Payments are processed by Cashfree. The 2-day free trial is
-          available once per account.
+          All prices are in Indian Rupees (INR). Applicable taxes, if any, are shown before
+          checkout — no hidden fees. BookEase ({BUSINESS_CATEGORY}) provides instant digital
+          software access for independent makeup and mehendi artists in India. Payments are
+          processed securely by Cashfree. The 2-day free trial is available once per account.
         </p>
       </main>
-      <footer className="border-t border-border/70 px-5 py-6 text-xs text-muted-foreground">
-        <LegalLinks />
+      <footer className="border-t border-border/70">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground">
+          <span>
+            © {new Date().getFullYear()} BookEase · Owned &amp; operated by {OWNER_NAME}
+          </span>
+          <LegalLinks />
+        </div>
       </footer>
     </div>
   );
