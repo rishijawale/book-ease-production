@@ -26,14 +26,12 @@ export const Route = createFileRoute("/pricing")({
       { title: "Pricing — BookEase" },
       {
         name: "description",
-        content:
-          "Start a 2-day free trial of BookEase with no mandate, then choose Solo at ₹399 every 30 days or ₹3,999 a year.",
+        content: "Try BookEase Solo free, then choose monthly or annual billing.",
       },
       { property: "og:title", content: "Pricing — BookEase" },
       {
         property: "og:description",
-        content:
-          "2-day free trial, then Solo at ₹399/30 days or ₹3,999/year. Secure auto-renewing payments via Cashfree.",
+        content: "BookEase Solo monthly or annual plans with recurring payments via Cashfree.",
       },
     ],
   }),
@@ -55,7 +53,9 @@ const soloFeatures = [
   "CSV export",
 ];
 
+import { usePlanPrices } from "@/hooks/use-plan-prices";
 function Pricing() {
+  const prices = usePlanPrices();
   const [annual, setAnnual] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -72,7 +72,8 @@ function Pricing() {
   const signedIn = !!account?.user;
   const onboarded = !!account?.profile?.onboarded;
   const soloActive = ent?.plan === "solo";
-  const checkoutBlocked = signedIn && onboarded && !soloActive && !checkoutAvailable;
+  const checkoutBlocked =
+    signedIn && onboarded && !soloActive && (!checkoutAvailable || !prices.data);
 
   const subscribe = async () => {
     if (accountPending || checkoutPlan || checkoutBlocked) return;
@@ -90,6 +91,9 @@ function Pricing() {
     }
     setCheckoutPlan(planId);
     try {
+      const current = await prices.refetch();
+      if (current.error || !current.data || current.data[planId] !== prices.data?.[planId])
+        return toast.error("Please review the latest price before continuing.");
       const response = await billingRequest<CheckoutResponse>("subscribe", { plan_id: planId });
       await openCashfreeCheckout(response.subs_session_id, response.cashfree_mode);
     } catch (error) {
@@ -191,7 +195,8 @@ function Pricing() {
             ))}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Solo Monthly is ₹399 every 30 days · Solo Yearly is ₹3,999 — save ₹789 a year
+            Solo Monthly {prices.data?.solo_monthly} every 30 days · Solo Yearly{" "}
+            {prices.data?.solo_yearly}
           </p>
         </div>
 
@@ -245,7 +250,9 @@ function Pricing() {
             </div>
             <p className="mt-1 text-sm opacity-80">For a full bridal season</p>
             <p className="my-7 flex flex-wrap items-baseline gap-2">
-              <span className="text-4xl font-semibold tracking-tight">{price.label}</span>
+              <span className="text-4xl font-semibold tracking-tight">
+                {prices.data?.[planId] ?? (prices.isError ? "Price unavailable" : "…")}
+              </span>
               <span className="text-sm opacity-80">/ {price.cadence}</span>
             </p>
             <p className="-mt-5 mb-5 text-xs opacity-80">

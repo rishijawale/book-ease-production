@@ -16,7 +16,9 @@ import {
   type SyncResponse,
 } from "@/lib/billing";
 
+import { usePlanPrices } from "@/hooks/use-plan-prices";
 export function BillingSettingsCard() {
+  const prices = usePlanPrices();
   const qc = useQueryClient();
   const { data: ent, isError, refetch } = useEntitlements();
   const [busy, setBusy] = useState<"sync" | null>(null);
@@ -121,10 +123,7 @@ export function BillingSettingsCard() {
                     {ent.charges_applied >= 1 ? "Current period ends" : "Solo access until"}{" "}
                     <b>{formatIstDateTime(ent.current_period_end)} IST</b>.
                     {ent.next_charge_at && (
-                      <>
-                        {" "}
-                        Next scheduled debit: {formatIstDateTime(ent.next_charge_at)} IST.
-                      </>
+                      <> Next scheduled debit: {formatIstDateTime(ent.next_charge_at)} IST.</>
                     )}
                   </p>
                   <p className="mt-1 text-muted-foreground">
@@ -170,9 +169,9 @@ export function BillingSettingsCard() {
           )}
 
           <p className="text-xs text-muted-foreground">
-            Payments are processed by Cashfree. Solo Monthly is ₹399 every 30 days and Solo Yearly
-            is ₹3,999 per year. The free trial is available once per account and requires no
-            mandate.
+            Payments are processed by Cashfree. New Solo plans cost{" "}
+            {prices.data?.solo_monthly ?? "…"} every 30 days or {prices.data?.solo_yearly ?? "…"}{" "}
+            per year. The free trial is available once per account and requires no mandate.
           </p>
         </div>
       )}

@@ -159,6 +159,79 @@ Deno.serve(async (request) => {
       `platform_admins?select=user_id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
     );
     if (admins.length !== 1) return respond(request, 403, { error: "admin_only" });
+    if (request.method === "GET" && new URL(request.url).searchParams.get("mode") === "health") {
+      const token = Deno.env.get("META_WHATSAPP_ACCESS_TOKEN");
+      const mode =
+        Deno.env.get("CASHFREE_ENV")?.trim().toLowerCase() === "production"
+          ? "production"
+          : "sandbox";
+      const client = Deno.env.get("CASHFREE_CLIENT_ID");
+      const secret = Deno.env.get("CASHFREE_CLIENT_SECRET");
+      const [sub] = await readRows<{
+        cashfree_subscription_id: string;
+        cashfree_subscription_status: string;
+      }>(
+        base,
+        key,
+        "subscriptions?select=cashfree_subscription_id,cashfree_subscription_status&cashfree_subscription_id=not.is.null&order=updated_at.desc&limit=1",
+      );
+      async function meta(path: string) {
+        if (!token) return null;
+        try {
+          const r = await fetch("https://graph.facebook.com/v25.0/" + path, {
+            headers: { Authorization: "Bearer " + token },
+            signal: AbortSignal.timeout(7000),
+            redirect: "error",
+          });
+          return r.ok ? await r.json() : null;
+        } catch {
+          return null;
+        }
+      }
+      async function compare() {
+        if (!client || !secret) return "Credentials missing";
+        if (!sub) return "No subscription to compare";
+        try {
+          const r = await fetch(
+            (mode === "production" ? "https://api.cashfree.com" : "https://sandbox.cashfree.com") +
+              "/pg/subscriptions/" +
+              encodeURIComponent(sub.cashfree_subscription_id),
+            {
+              headers: {
+                "x-client-id": client,
+                "x-client-secret": secret,
+                "x-api-version": "2026-01-01",
+              },
+              signal: AbortSignal.timeout(7000),
+              redirect: "error",
+            },
+          );
+          if (!r.ok) return "Check failed (" + r.status + ")";
+          const status = (await r.json()).subscription_status;
+          return status && status === sub.cashfree_subscription_status
+            ? "Latest subscription matches"
+            : "Latest subscription needs review";
+        } catch {
+          return "Provider unavailable";
+        }
+      }
+      const [phone, list, billing] = await Promise.all([
+        meta("1413821271824487?fields=name_status,quality_rating"),
+        meta("1647669126563688/message_templates?fields=name,status,language&limit=100"),
+        compare(),
+      ]);
+      return respond(request, 200, {
+        mode,
+        billing,
+        sender: phone?.name_status ?? "Unavailable",
+        templates:
+          list?.data?.map((t: { name: string; language: string; status: string }) => ({
+            name: t.name,
+            language: t.language,
+            status: t.status,
+          })) ?? [],
+      });
+    }
     if (request.method === "POST") {
       let input: { artist_id?: string; action?: string; payload?: Record<string, unknown> };
       try {

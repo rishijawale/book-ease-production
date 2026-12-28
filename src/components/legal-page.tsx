@@ -82,7 +82,9 @@ export function LegalList({ items }: { items: ReactNode[] }) {
   );
 }
 
+import { usePlanPrices } from "@/hooks/use-plan-prices";
 export function PlanPriceTable() {
+  const { data } = usePlanPrices();
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
       <table className="w-full border-collapse text-left text-sm">
@@ -110,7 +112,7 @@ export function PlanPriceTable() {
           </tr>
           <tr className="border-t border-border">
             <td className="px-4 py-3 font-medium text-foreground">BookEase Solo Monthly</td>
-            <td className="px-4 py-3">₹399 / 30 days</td>
+            <td className="px-4 py-3">{data?.solo_monthly ?? "See pricing"} / 30 days</td>
             <td className="px-4 py-3">
               Unlimited bookings, public booking page, advance and balance tracking, WhatsApp
               reminders and messages, and CSV export. Auto-renews every 30 days.
@@ -118,7 +120,7 @@ export function PlanPriceTable() {
           </tr>
           <tr className="border-t border-border">
             <td className="px-4 py-3 font-medium text-foreground">BookEase Solo Yearly</td>
-            <td className="px-4 py-3">₹3,999 / year</td>
+            <td className="px-4 py-3">{data?.solo_yearly ?? "See pricing"} / year</td>
             <td className="px-4 py-3">
               The same Solo features, billed yearly. Auto-renews every year.
             </td>

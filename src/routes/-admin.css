@@ -1,0 +1,240 @@
+.ops {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #f7f6f3;
+  color: #28232a;
+  font: 14px/1.55 system-ui;
+}
+.ops nav {
+  background: #301c2a;
+  color: #f6e9ed;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 14px;
+  gap: 3px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+}
+.ops nav strong {
+  font: bold 27px Georgia;
+  letter-spacing: -1px;
+  margin: 0 12px;
+}
+.ops nav small {
+  margin: 0 12px 20px;
+  color: #d5b8c8;
+}
+.ops button,
+.ops nav a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.ops nav button:hover,
+.ops nav a:hover {
+  background: #503445;
+}
+.ops nav button[aria-current] {
+  background: #f8d5c9;
+  color: #401c2e;
+}
+.ops nav a {
+  margin-top: auto;
+}
+.ops article {
+  padding: clamp(15px, 3vw, 52px);
+  max-width: 1500px;
+  width: 100%;
+  margin: auto;
+  margin-top: 0;
+  min-width: 0;
+}
+.ops article > * {
+  margin-bottom: 20px;
+}
+.ops header,
+.ops .filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ops header {
+  justify-content: space-between;
+}
+.ops h1 {
+  font: 600 clamp(28px, 4vw, 42px) Georgia;
+  letter-spacing: -1px;
+}
+.ops h2 {
+  font: 600 21px Georgia;
+  margin-bottom: 10px;
+}
+.ops p,
+.ops article small,
+.ops footer {
+  color: #70636b;
+  overflow-wrap: anywhere;
+}
+.ops p {
+  margin: 8px 0;
+}
+.ops article button {
+  background: #f4edf1;
+  color: #75234d;
+  font-size: 13px;
+  margin: 2px;
+}
+.ops article button:hover {
+  background: #edd5df;
+}
+.ops article button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ops article input:not([type="checkbox"]),
+.ops select,
+.ops textarea {
+  padding: 10px;
+  border: 1px solid #ded6db;
+  background: white;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.ops textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+}
+.ops input[type="number"] {
+  width: 95px;
+}
+.ops section,
+.ops .sheet,
+.ops .metrics button {
+  border: 1px solid #e7dfe1;
+  background: white;
+  border-radius: 15px;
+  padding: 22px;
+  min-width: 0;
+}
+.ops .metrics,
+.ops .split {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ops .split {
+  grid-template-columns: 1.2fr 1fr;
+}
+.ops .metrics button {
+  display: grid;
+  text-align: left;
+  color: #6a5964;
+}
+.ops .metrics strong {
+  font: 600 32px Georgia;
+  color: #331f2e;
+}
+.ops .line {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border-radius: 0;
+  border-bottom: 1px solid #eee;
+  background: transparent;
+  color: #33232c;
+  text-align: left;
+}
+.ops .line b {
+  color: #99385b;
+}
+.ops .bars {
+  display: flex;
+  align-items: end;
+  height: 186px;
+  gap: 3%;
+  font-size: 11px;
+  color: #77616e;
+}
+.ops .bars > div {
+  text-align: center;
+  flex: 1;
+}
+.ops .bars > div > div {
+  background: #9b4867;
+  border-radius: 6px 6px 0 0;
+  margin: 6px 0;
+}
+.ops .bars > div:last-child > div {
+  background: #cc724c;
+}
+.ops .sheet {
+  overflow: auto;
+  padding: 0;
+}
+.ops table {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.ops td,
+.ops th {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+  min-width: 100px;
+  max-width: 330px;
+  overflow-wrap: anywhere;
+}
+.ops th {
+  background: #efeae9;
+  white-space: nowrap;
+  color: #65555f;
+  font-weight: 600;
+}
+.ops tr:hover {
+  background: #fcf9f8;
+}
+.ops [role="alert"] {
+  background: #ffe1c6;
+  padding: 14px;
+}
+@media (max-width: 850px) {
+  .ops {
+    display: block;
+  }
+  .ops nav {
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    z-index: 4;
+    padding: 8px;
+    white-space: nowrap;
+  }
+  .ops nav small {
+    display: none;
+  }
+  .ops nav strong {
+    font-size: 20px;
+  }
+  .ops .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ops .split {
+    grid-template-columns: 1fr;
+  }
+  .ops .metrics button,
+  .ops section {
+    padding: 14px;
+  }
+  .ops .filters input[type="search"] {
+    width: 100%;
+  }
+}
