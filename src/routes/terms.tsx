@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  BUSINESS_CATEGORY,
   LegalPage,
   LegalSection,
   OWNER_NAME,
   PlanPriceTable,
   SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_HREF,
 } from "@/components/legal-page";
 
 export const Route = createFileRoute("/terms")({
@@ -20,16 +23,30 @@ function Terms() {
     >
       <LegalSection title="The service">
         <p>
-          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). It
-          helps beauty professionals manage services,
-          appointments, clients, and related communications. A booking made through a professional's
-          page is between that professional and the customer; BookEase provides the booking
-          software.
+          BookEase is owned and operated by <strong>{OWNER_NAME}</strong> (CreatesCreative). Our
+          single line of business is <strong>{BUSINESS_CATEGORY}</strong>. BookEase provides a
+          cloud-based subscription platform that helps independent makeup artists, bridal stylists,
+          and mehendi artists in India manage services, appointments, clients, advance records, and
+          related communications.
+        </p>
+        <p>
+          BookEase provides software only. We do not sell makeup, mehendi, or beauty services
+          directly, and we do not collect or process end-customer booking payments on behalf of
+          artists. A booking made through a professional's page is strictly between that
+          professional and their customer.
         </p>
         <p>
           You must provide accurate information, keep your account secure, and use the service
           lawfully. Professionals are responsible for their services, availability, prices charged
           to customers, and handling customer requests.
+        </p>
+      </LegalSection>
+      <LegalSection title="Digital delivery">
+        <p>
+          BookEase is a purely digital Software-as-a-Service (SaaS) product. There is no physical
+          shipping. Access to the Free plan or 2-day free trial is delivered immediately upon
+          account creation, and paid Solo features are activated automatically once the Cashfree
+          mandate is authorised.
         </p>
       </LegalSection>
       <LegalSection title="Plans and payments">
@@ -70,11 +87,21 @@ function Terms() {
           maintenance or third-party providers.
         </p>
       </LegalSection>
+      <LegalSection title="Governing law">
+        <p>
+          These terms are governed by the laws of India. Any dispute arising out of or relating to
+          BookEase shall be subject to the jurisdiction of the competent courts in India.
+        </p>
+      </LegalSection>
       <LegalSection title="Contact">
         <p>
           For account, billing, or service questions, email{" "}
           <a className="text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
+          </a>{" "}
+          or call{" "}
+          <a className="text-primary underline" href={SUPPORT_PHONE_HREF}>
+            {SUPPORT_PHONE}
           </a>
           .
         </p>

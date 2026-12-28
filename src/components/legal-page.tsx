@@ -4,8 +4,13 @@ import type { ReactNode } from "react";
 import { LegalLinks } from "@/components/legal-links";
 
 export const SUPPORT_EMAIL = "createscreative.in@gmail.com";
+export const SUPPORT_PHONE = "+91 70280 70204";
+export const SUPPORT_PHONE_HREF = "tel:+917028070204";
 export const OWNER_NAME = "Chirag Sanjay Gadiya";
-export const POLICY_UPDATED = "25 December 2026";
+export const BUSINESS_NAME = "BookEase";
+export const BUSINESS_CATEGORY =
+  "SaaS — Appointment Scheduling & Studio Management Software";
+export const POLICY_UPDATED = "27 December 2026";
 
 export function LegalPage({
   title,
@@ -128,7 +133,9 @@ export function PlanPriceTable() {
         </tbody>
       </table>
       <p className="border-t border-border px-4 py-3 text-xs">
-        All prices are listed in Indian Rupees (INR). Payments are processed by Cashfree.
+        All prices are listed in Indian Rupees (INR). Applicable taxes, if any, are shown before
+        checkout. No physical shipping — access is delivered digitally and instantly upon account
+        activation. Payments are processed securely by Cashfree.
       </p>
     </div>
   );
