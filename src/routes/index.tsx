@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "BookEase is a SaaS booking and client management software subscription for freelance makeup and mehendi artists in India. Free plan ₹0, 2-day trial, Solo ₹399/30 days or ₹3,999/year.",
+          "BookEase is booking and client management software for freelance makeup and mehendi artists in India. Free plan ₹0, 2-day trial, monthly and annual Solo subscriptions.",
       },
       {
         property: "og:title",
@@ -67,7 +67,7 @@ const pricingPlans = [
   },
   {
     name: "Solo Monthly",
-    price: "₹399",
+    price: "solo_monthly",
     cadence: "per 30 days",
     summary: "Full SaaS booking suite for independent makeup & mehendi artists.",
     highlights: [
@@ -80,9 +80,9 @@ const pricingPlans = [
   },
   {
     name: "Solo Yearly",
-    price: "₹3,999",
+    price: "solo_yearly",
     cadence: "per year",
-    summary: "Everything in Solo Monthly — save ₹789 per year.",
+    summary: "Everything in Solo Monthly with annual billing.",
     highlights: [
       "Unlimited bookings & public page",
       "Advance ledger & WhatsApp reminders",
@@ -91,7 +91,9 @@ const pricingPlans = [
   },
 ];
 
+import {usePlanPrices} from "@/hooks/use-plan-prices"
 function Landing() {
+  const prices=usePlanPrices()
   const { data: account } = useProfile();
   const ready = account?.profile?.onboarded;
   const studioLink = account?.user ? (
@@ -202,7 +204,7 @@ function Landing() {
               >
                 <h3>{plan.name}</h3>
                 <p className={styles.planPrice}>
-                  <strong>{plan.price}</strong> <span>{plan.cadence}</span>
+                  <strong>{plan.price.startsWith("solo_") ? prices.data?.[plan.price] ?? "See pricing" : plan.price}</strong> <span>{plan.cadence}</span>
                 </p>
                 <p className={styles.planSummary}>{plan.summary}</p>
                 <ul>
