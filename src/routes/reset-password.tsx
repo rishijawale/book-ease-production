@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/canonical";
 import { Flower2 } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
+    links: canonical("/reset-password"),
     meta: [
       { title: "Reset password — BookEase" },
       { name: "description", content: "Set a new BookEase password." },

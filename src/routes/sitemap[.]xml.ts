@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://bookease.live";
+import { SITE_ORIGIN as BASE_URL } from "@/lib/canonical";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

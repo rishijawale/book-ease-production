@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/canonical";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,6 +17,7 @@ const searchSchema = z.object({ mode: z.enum(["signin", "signup", "forgot"]).opt
 export const Route = createFileRoute("/auth")({
   validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
+    links: canonical("/auth"),
     meta: [
       { title: "Sign in — BookEase" },
       { name: "description", content: "Sign in to your BookEase studio." },

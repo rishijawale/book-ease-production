@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/canonical";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Flower2, CalendarDays, MessageCircle, Wallet, ArrowUpRight, Check } from "lucide-react";
 import styles from "./-landing.module.css";
@@ -7,6 +8,7 @@ import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/components/l
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: canonical("/"),
     meta: [
       { title: "BookEase — Booking Management Software (SaaS) for Artists" },
       {

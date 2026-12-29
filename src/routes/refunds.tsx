@@ -1,8 +1,12 @@
+import { canonical } from "@/lib/canonical";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, LegalSection, PlanPriceTable, SUPPORT_EMAIL } from "@/components/legal-page";
 
 export const Route = createFileRoute("/refunds")({
-  head: () => ({ meta: [{ title: "Refunds & Cancellations — BookEase" }] }),
+  head: () => ({
+    links: canonical("/refunds"),
+    meta: [{ title: "Refunds & Cancellations — BookEase" }],
+  }),
   component: Refunds,
 });
 

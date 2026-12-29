@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/canonical";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BUSINESS_CATEGORY,
@@ -11,7 +12,10 @@ import {
 } from "@/components/legal-page";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms & Conditions — BookEase" }] }),
+  head: () => ({
+    links: canonical("/terms"),
+    meta: [{ title: "Terms & Conditions — BookEase" }],
+  }),
   component: Terms,
 });
 

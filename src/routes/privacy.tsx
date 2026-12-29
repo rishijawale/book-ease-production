@@ -1,8 +1,12 @@
+import { canonical } from "@/lib/canonical";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, LegalSection, OWNER_NAME, SUPPORT_EMAIL } from "@/components/legal-page";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy Policy — BookEase" }] }),
+  head: () => ({
+    links: canonical("/privacy"),
+    meta: [{ title: "Privacy Policy — BookEase" }],
+  }),
   component: Privacy,
 });
 

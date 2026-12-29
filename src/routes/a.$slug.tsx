@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/canonical";
 import type { Tables } from "@/integrations/supabase/types";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +67,8 @@ export const Route = createFileRoute("/a/$slug")({
     if (servicesError) throw servicesError;
     return { profile, services: services ?? [], bookingPageActive };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
+    links: loaderData ? canonical(`/a/${encodeURIComponent(params.slug)}`) : [],
     meta: [
       { title: `Book ${loaderData?.profile.business_name ?? "an artist"} — BookEase` },
       {

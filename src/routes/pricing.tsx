@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/canonical";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ import {
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
+    links: canonical("/pricing"),
     meta: [
       { title: "Pricing — BookEase" },
       {
