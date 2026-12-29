@@ -1,7 +1,21 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { SITE_ORIGIN } from "./lib/canonical";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+
+const canonicalPages = createMiddleware().server(async ({ request, next }) => {
+  const url = new URL(request.url);
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    (url.hostname === "www.bookease.live" ||
+      (url.hostname === "bookease.live" && url.protocol === "http:")) &&
+    /^\/(?:pricing|terms|refunds|privacy|contact|a\/[^/]+)?\/?$/.test(url.pathname)
+  ) {
+    return Response.redirect(SITE_ORIGIN + url.pathname + url.search, 301);
+  }
+  return next();
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -27,5 +41,5 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, canonicalPages],
 }));
