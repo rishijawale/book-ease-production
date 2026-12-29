@@ -73,9 +73,9 @@
   --muted-foreground: #755c65;
   --accent: #f7e6eb;
   --accent-foreground: #661d3c;
-  --destructive: #dc2626;
+  --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --success: #16a34a;
+  --success: #dcfce7;
   --success-foreground: #14532d;
   --warning: #fef3c7;
   --warning-foreground: #92400e;
@@ -358,6 +358,46 @@ textarea {
 
 .artist-booking {
   overflow-wrap: anywhere;
+}
+
+/* Share the same status cues across studio, calendar and notification surfaces. */
+[data-booking-state="pending"], [data-sonner-toast][data-type="warning"] {
+  --state-bg: #fff0c2;
+  --state-ink: #713700;
+  --state-mark: #a65300;
+}
+[data-booking-state="confirmed"], [data-sonner-toast][data-type="info"] {
+  --state-bg: #e0efff;
+  --state-ink: #123e80;
+  --state-mark: #195abd;
+}
+[data-booking-state="completed"], [data-sonner-toast][data-type="success"] {
+  --state-bg: #dcfce7;
+  --state-ink: #075337;
+  --state-mark: #08754d;
+}
+[data-booking-state="cancelled"] {
+  --state-bg: #eeedf1;
+  --state-ink: #403b48;
+  --state-mark: #676170;
+}
+[data-sonner-toast][data-type="error"] {
+  --state-bg: #ffe8e7;
+  --state-ink: #8e1717;
+  --state-mark: #b91c1c;
+}
+[data-booking-state],
+.toaster [data-sonner-toast][data-rich-colors="true"]:is([data-type="success"], [data-type="error"], [data-type="info"], [data-type="warning"]) {
+  background-color: var(--state-bg, #eeedf1);
+  color: var(--state-ink, #403b48);
+  border-color: var(--state-mark, #676170);
+}
+.state-dot[data-booking-state] {
+  background-color: var(--state-mark, #676170);
+}
+.toaster [data-sonner-toast][data-rich-colors="true"] [data-description] {
+  color: inherit;
+  opacity: 1;
 }
 
 .studio-body, .studio-body > *, .artist-booking fieldset {

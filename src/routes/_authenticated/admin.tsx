@@ -638,7 +638,16 @@ function AdminPage() {
                           }
                         />
                       )}{" "}
-                      {v || "—"}
+                      {page === "Bookings" && headers[k] === "Status" ? (
+                        <span
+                          data-booking-state={v}
+                          className="inline-flex rounded-md border px-2 py-1 text-xs font-semibold capitalize"
+                        >
+                          {v}
+                        </span>
+                      ) : (
+                        v || "—"
+                      )}
                     </span>
                   </td>
                 ))}

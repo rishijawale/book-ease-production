@@ -151,7 +151,8 @@ function CalendarPage() {
                         {list.slice(0, 3).map((b) => (
                           <span
                             key={b.id}
-                            className={`h-1.5 w-1.5 rounded-full ${statusDot(b.status)}`}
+                            data-booking-state={b.status}
+                            className="state-dot h-2 w-2 rounded-full"
                           />
                         ))}
                         {list.length > 3 && (
@@ -170,9 +171,12 @@ function CalendarPage() {
                             setSelected(b);
                             setOpen(true);
                           }}
-                          className={`block w-full truncate rounded-md px-1.5 py-1 text-left text-xs font-medium ${statusColor(b.status)}`}
+                          data-booking-state={b.status}
+                          title={`${b.client_name} · ${b.status}`}
+                          className="block w-full truncate rounded-md border-l-4 px-1.5 py-1 text-left text-xs font-semibold"
                         >
                           {formatTime(b.booking_time)} {b.client_name}
+                          <span className="block truncate text-xs capitalize">{b.status}</span>
                         </button>
                       ))}
                     </div>
@@ -208,13 +212,17 @@ function CalendarPage() {
                   setSelected(b);
                   setOpen(true);
                 }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm ${statusColor(b.status)}`}
+                data-booking-state={b.status}
+                className="flex w-full items-center justify-between gap-2 rounded-lg border-l-4 px-3 py-2 text-left text-sm"
               >
                 <span className="min-w-0 truncate font-medium">
                   {b.client_name}
-                  <span className="ml-2 text-xs font-normal opacity-80">{b.service_name}</span>
+                  <span className="block truncate text-xs font-normal">{b.service_name}</span>
                 </span>
-                <span className="shrink-0 text-xs">{formatTime(b.booking_time)}</span>
+                <span className="shrink-0 text-right text-xs">
+                  {formatTime(b.booking_time)}
+                  <span className="block font-semibold capitalize">{b.status}</span>
+                </span>
               </button>
             ))}
           </div>
@@ -224,10 +232,10 @@ function CalendarPage() {
       </Card>
 
       <div className="mt-4 flex flex-wrap gap-3 text-xs">
-        <Legend color="bg-warning/40" label="Pending" />
-        <Legend color="bg-primary/30" label="Confirmed" />
-        <Legend color="bg-success/40" label="Completed" />
-        <Legend color="bg-muted" label="Cancelled" />
+        <Legend label="Pending" />
+        <Legend label="Confirmed" />
+        <Legend label="Completed" />
+        <Legend label="Cancelled" />
       </div>
 
       <BookingDialog open={open} onOpenChange={setOpen} booking={selected} />
@@ -235,30 +243,10 @@ function CalendarPage() {
   );
 }
 
-function statusColor(s: string) {
-  return (
-    {
-      pending: "bg-warning/30 text-foreground",
-      confirmed: "bg-primary/20 text-primary",
-      completed: "bg-success/30 text-foreground",
-      cancelled: "bg-muted text-muted-foreground line-through",
-    }[s] ?? "bg-muted"
-  );
-}
-function statusDot(s: string) {
-  return (
-    {
-      pending: "bg-amber-500",
-      confirmed: "bg-primary",
-      completed: "bg-emerald-600",
-      cancelled: "bg-muted-foreground/50",
-    }[s] ?? "bg-muted-foreground"
-  );
-}
-function Legend({ color, label }: { color: string; label: string }) {
+function Legend({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className={`h-3 w-3 rounded ${color}`} />
+      <span data-booking-state={label.toLowerCase()} className="state-dot h-3 w-3 rounded" />
       {label}
     </div>
   );

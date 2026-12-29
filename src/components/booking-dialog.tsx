@@ -553,7 +553,7 @@ export function BookingDialog({
 
           <Field label="Status">
             <Select value={f.status} onValueChange={(v) => setF({ ...f, status: v })}>
-              <SelectTrigger>
+              <SelectTrigger data-booking-state={f.status} className="font-semibold">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -612,7 +612,9 @@ export function BookingDialog({
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const id = useId();
-  const child = isValidElement<{ id?: string }>(children) ? cloneElement(children, { id }) : children;
+  const child = isValidElement<{ id?: string }>(children)
+    ? cloneElement(children, { id })
+    : children;
   return (
     <div>
       <Label htmlFor={isValidElement(children) ? id : undefined} className="mb-1.5 block text-xs">
@@ -622,4 +624,3 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     </div>
   );
 }
-

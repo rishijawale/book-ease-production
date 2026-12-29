@@ -7,7 +7,6 @@ import { studioNav as nav, StudioRail, MobileNavigation, SignOutBtn } from "@/co
 import { PaymentDialog } from "@/components/payment-dialog";
 import { BookingDialog } from "@/components/booking-dialog";
 import { ClientDialog } from "./clients";
-import { Badge } from "@/components/ui/badge";
 import { PlanBanner } from "@/components/plan-banner";
 import { useProfile } from "@/hooks/use-profile";
 import { useEntitlements } from "@/hooks/use-entitlements";
@@ -367,11 +366,7 @@ function Dashboard() {
         <strong>{a.client_name}</strong>
         <small>{a.service_name}</small>
       </span>
-      <em
-        className={a.status === "pending" ? "Pending" : a.status === "completed" ? "Completed" : ""}
-      >
-        {a.status}
-      </em>
+      <StatusBadge status={a.status} />
       <ChevronRight />
     </button>
   );
@@ -760,16 +755,12 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 export function StatusBadge({ status }: { status: string }) {
-  const m: Record<string, { c: string; l: string }> = {
-    pending: { c: "bg-amber-50 text-amber-800 border-amber-200", l: "Pending" },
-    confirmed: { c: "bg-blue-50 text-blue-700 border-blue-200", l: "Confirmed" },
-    completed: { c: "bg-emerald-50 text-emerald-700 border-emerald-200", l: "Completed" },
-    cancelled: { c: "bg-zinc-100 text-zinc-600 border-zinc-200", l: "Cancelled" },
-  };
-  const s = m[status] ?? m.pending;
   return (
-    <Badge variant="outline" className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${s.c}`}>
-      {s.l}
-    </Badge>
+    <span
+      data-booking-state={status}
+      className="inline-flex shrink-0 rounded-md border px-2 py-1 text-xs font-semibold capitalize"
+    >
+      {status}
+    </span>
   );
 }
