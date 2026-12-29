@@ -165,8 +165,10 @@
 }
 .previewCaption {
   position: absolute;
-  left: 6%;
-  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 10%;
+  white-space: nowrap;
   background: #fff9f0e6;
   color: #46172d;
   border-radius: 999px;

@@ -151,7 +151,7 @@ function Landing() {
               ₹5,000 advance recorded
             </div>
             <figcaption className={styles.previewCaption}>
-              Sample booking record inside the software
+              Sample booking
             </figcaption>
           </figure>
         </section>
