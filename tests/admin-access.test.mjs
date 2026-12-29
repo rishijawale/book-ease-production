@@ -45,6 +45,48 @@ test("platform admin migration grants only service-role reads", async () => {
       finalAdmins.rows.map((row) => row.user_id),
       ["f8756a63-fc3e-47a4-96de-6cbe19f60cea"],
     );
+    const owner = finalAdmins.rows[0].user_id;
+    const artist = "76ac5db8-7993-4191-9dcc-470e208e2c44";
+    await db.exec(`
+      alter table auth.users add email text, add email_confirmed_at timestamptz,
+        add banned_until timestamptz, add deleted_at timestamptz;
+      update auth.users set email=id::text||'@example.org';
+      create table public.profiles(id uuid primary key, owner_name text, phone text);
+      create table public.admin_activity(actor_id uuid,artist_id uuid,action text,details jsonb);
+      create function auth.uid() returns uuid language sql as
+        $$select current_setting('test.actor')::uuid$$;
+    `);
+    await db.exec(
+      await readFile(
+        new URL("../supabase/migrations/20261230120000_account_roles.sql", import.meta.url),
+        "utf8",
+      ),
+    );
+    const switchTo = (id) => db.exec(`reset role; set test.actor='${id}'; set role authenticated;`);
+    const change = (id, role) =>
+      db.query("select public.account_roles(target_id=>$1,new_role=>$2)", [id, role]);
+    await db.exec("set role anon");
+    await assert.rejects(db.query("select public.account_roles()"), /permission denied/);
+    await switchTo(artist);
+    await assert.rejects(change(artist, "Admin"), /Admin only/);
+    await switchTo(owner);
+    await assert.rejects(change(owner, "Artist"), /Protected admin/);
+    await assert.rejects(change(artist, "Admin"), /verified/);
+    await db.exec("reset role; update auth.users set email_confirmed_at=now()");
+    await switchTo(owner);
+    await change(artist, "Admin");
+    await assert.rejects(change(artist, "Admin"), /already changed/);
+    await switchTo(artist);
+    assert.equal((await db.query("select public.account_roles() as x")).rows[0].x.canManage, false);
+    await assert.rejects(change(owner, "Artist"), /Only the protected/);
+    await switchTo(owner);
+    await change(artist, "Artist");
+    await switchTo(artist);
+    await assert.rejects(db.query("select public.account_roles()"), /Admin only/);
+    await db.exec("reset role");
+    await assert.rejects(db.query("delete from public.platform_admins"), /foreign key/);
+    await assert.rejects(db.query("delete from auth.users where id=$1", [owner]), /foreign key/);
+    assert.equal((await db.query("select * from public.admin_activity")).rows.length, 2);
   } finally {
     await db.close();
   }

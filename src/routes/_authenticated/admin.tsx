@@ -16,6 +16,7 @@ import {
   Activity,
   History,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ const money = (paise: number) =>
 
 import { createElement, type ReactNode } from "react";
 import { operation } from "@/lib/operations";
+import { AccountRoles } from "@/components/account-roles";
 import { supabase } from "@/integrations/supabase/client";
 import "../-admin.css";
 const icons = [
@@ -49,6 +51,7 @@ const icons = [
   Megaphone,
   Activity,
   History,
+  ShieldCheck,
   Settings,
 ];
 const sections = [
@@ -65,6 +68,7 @@ const sections = [
   "Announcements",
   "Health",
   "Activity",
+  "Roles",
   "Settings",
 ] as const;
 type Page = (typeof sections)[number];
@@ -212,7 +216,11 @@ function AdminPage() {
     setDetail(true);
   }
   async function refresh() {
-    await Promise.all([overview.refetch(), extra.refetch()]);
+    await Promise.all([
+      overview.refetch(),
+      extra.refetch(),
+      queryClient.invalidateQueries({ queryKey: ["account-roles"] }),
+    ]);
   }
   async function run(op: string, args: Record<string, unknown>, question?: string) {
     if (working || !x || (question && !window.confirm(question))) return;
@@ -690,7 +698,9 @@ function AdminPage() {
             {p === "Support" && open.length > 0 && <b>{open.length}</b>}
           </button>
         ))}
-        <button className="admin-sign-out" onClick={signOutAdmin}>Sign out</button>
+        <button className="admin-sign-out" onClick={signOutAdmin}>
+          Sign out
+        </button>
       </nav>
       <article>
         <header>
@@ -937,6 +947,7 @@ function AdminPage() {
             )}
           </section>
         )}
+        {page === "Roles" && <AccountRoles actor={user.id} refresh={refresh} />}
         {table}
         {detail && selected && (
           <>
