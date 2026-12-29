@@ -337,10 +337,18 @@
     justify-self: start;
   }
   .month-view .studio-wine {
-    padding: 14px 12px;
+    padding: 12px 6px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .month-view .studio-wine > div {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
   }
   .month-view .font-display {
-    font-size: 23px;
+    font-size: clamp(17px, 5.4vw, 23px);
   }
   .month-view .min-h-24 {
     padding: 4px 2px;

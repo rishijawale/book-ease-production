@@ -8,11 +8,16 @@ import {
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
-import { SupportButton } from "@/components/support-button";
 import { StudioTools } from "@/components/studio-tools";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  pendingMs: 250,
+  pendingComponent: () => (
+    <div role="status" className="grid min-h-dvh place-items-center text-sm text-muted-foreground">
+      Loading BookEase…
+    </div>
+  ),
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
@@ -35,7 +40,6 @@ function AuthedShell() {
   return (
     <StudioTools id={user.id} settings={pathname === "/settings"}>
       <Outlet />
-      <SupportButton />
     </StudioTools>
   );
 }

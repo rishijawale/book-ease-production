@@ -359,6 +359,25 @@ textarea {
 .artist-booking {
   overflow-wrap: anywhere;
 }
+
+.studio-body, .studio-body > *, .artist-booking fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio-body > a[aria-label="Contact Solo Support"] {
+  margin-top: 1rem;
+}
+@media (width < 64rem) {
+  html:has(.studio-dock) {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+@media (width < 48rem) {
+  body :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+    font-size: 16px;
+    min-width: 0;
+  }
+}
 .artist-cover {
   position: relative;
   isolation: isolate;

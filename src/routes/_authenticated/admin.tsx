@@ -608,6 +608,7 @@ function AdminPage() {
             });
         })}
       <div className="sheet">
+        <p className="record-count">{visible.length} shown</p>
         <table>
           <thead>
             <tr>
@@ -621,22 +622,24 @@ function AdminPage() {
             {visible.map((r, i) => (
               <tr key={r.key || i}>
                 {r.cells.map((v, k) => (
-                  <td key={k}>
-                    {k === 0 && scope && r.pick && r.key && (
-                      <input
-                        aria-label={"Select " + r.cells.join(" ")}
-                        type="checkbox"
-                        checked={checked.includes(r.key)}
-                        onChange={(e) =>
-                          check(
-                            e.target.checked
-                              ? [...checked, r.key!]
-                              : checked.filter((id) => id !== r.key),
-                          )
-                        }
-                      />
-                    )}{" "}
-                    {v || "—"}
+                  <td key={k} data-label={headers[k]}>
+                    <span>
+                      {k === 0 && scope && r.pick && r.key && (
+                        <input
+                          aria-label={"Select " + r.cells.join(" ")}
+                          type="checkbox"
+                          checked={checked.includes(r.key)}
+                          onChange={(e) =>
+                            check(
+                              e.target.checked
+                                ? [...checked, r.key!]
+                                : checked.filter((id) => id !== r.key),
+                            )
+                          }
+                        />
+                      )}{" "}
+                      {v || "—"}
+                    </span>
                   </td>
                 ))}
                 <td>{r.buttons}</td>
@@ -650,9 +653,21 @@ function AdminPage() {
   );
   return (
     <main className="ops">
-      <nav>
+      <nav aria-label="Administration">
         <strong>BookEase</strong>
         <small>Administration</small>
+        <select
+          aria-label="Admin section"
+          value={page}
+          onChange={(e) => go(e.target.value as Page)}
+        >
+          {sections.map((p) => (
+            <option key={p} value={p}>
+              {p}
+              {p === "Support" && open.length ? " (" + open.length + ")" : ""}
+            </option>
+          ))}
+        </select>
         {sections.map((p, i) => (
           <button key={p} aria-current={page === p ? "page" : undefined} onClick={() => go(p)}>
             {createElement(icons[i], { size: 16 })}
@@ -660,7 +675,9 @@ function AdminPage() {
             {p === "Support" && open.length > 0 && <b>{open.length}</b>}
           </button>
         ))}
-        <Link to="/dashboard">← Back to studio</Link>
+        <Link to="/dashboard">
+          ← <span>Back to </span>Studio
+        </Link>
       </nav>
       <article>
         <header>

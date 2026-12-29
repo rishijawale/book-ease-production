@@ -1,3 +1,4 @@
+import { SupportButton } from "@/components/support-button";
 import "./atelier.css";
 
 import { Portrait } from "./studio-portrait";
@@ -394,7 +395,10 @@ export function AppShell({
           </Link>
         </header>
         <PlanBanner />
-        <main className="studio-body">{children}</main>
+        <main className="studio-body">
+          {children}
+          <SupportButton />
+        </main>
         <MobileNavigation />
       </div>
     </div>

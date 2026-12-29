@@ -1,3 +1,4 @@
+import { SupportButton } from "@/components/support-button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +12,13 @@ import { PlanBanner } from "@/components/plan-banner";
 import { useProfile } from "@/hooks/use-profile";
 import { useEntitlements } from "@/hooks/use-entitlements";
 import { inr, formatDate, formatTime } from "@/lib/format";
-import { advanceSplit, advanceStatus, bookingBalance, bookingTotals, artistDateKey } from "@/lib/booking-rules";
+import {
+  advanceSplit,
+  advanceStatus,
+  bookingBalance,
+  bookingTotals,
+  artistDateKey,
+} from "@/lib/booking-rules";
 import { toast } from "sonner";
 import { useState, useRef, useEffect } from "react";
 import type { Tables } from "@/integrations/supabase/types";
@@ -633,6 +640,7 @@ function Dashboard() {
             ) : (
               <Link to="/settings">Set up booking link</Link>
             )}
+            <SupportButton />
           </div>
         </main>
         {panel && (

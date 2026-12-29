@@ -691,10 +691,8 @@
     color: white;
   }
   [role="status"] {
-    position: fixed;
-    bottom: 28px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: static;
+    width: fit-content;
     padding: 14px 20px;
     background: #53112d;
     color: #fff;
@@ -922,6 +920,10 @@
   .share button,
   .share a,
   .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
     color: var(--wine);
     font-weight: 600;
     font-size: 14px;

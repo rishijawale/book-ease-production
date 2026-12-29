@@ -326,9 +326,27 @@
   color: inherit;
 }
 .page footer {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   border-top: 1px solid #8885;
   padding: 26px 0;
   font-size: 14px;
+}
+.page footer nav {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  margin-inline: 0;
+  gap: 8px 20px;
+}
+.page footer a,
+.page header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  max-width: 100%;
+}
+.page footer span a {
+  display: inline;
 }
 @media (max-width: 850px) {
   .hero {
@@ -373,8 +391,11 @@
     font-size: 13px;
     margin-left: auto;
   }
-  .page header .cta {
+  .page header nav a.cta:nth-child(3) {
     display: none;
+  }
+  .page header nav a.cta:nth-child(2) {
+    padding: 8px 10px;
   }
   .features {
     grid-template-columns: 1fr;

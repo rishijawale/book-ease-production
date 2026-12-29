@@ -47,6 +47,20 @@
 }
 .ops nav a {
   margin-top: auto;
+  gap: 4px;
+}
+.ops nav select {
+  display: none;
+}
+.ops article :is(button, h1, h2, label) {
+  overflow-wrap: anywhere;
+}
+.ops :is(input, select, textarea) {
+  min-width: 0;
+}
+.ops :focus-visible {
+  outline: 3px solid #b36f15;
+  outline-offset: 2px;
 }
 .ops article {
   padding: clamp(15px, 3vw, 52px);
@@ -185,6 +199,51 @@
   text-align: left;
   font-size: 13px;
 }
+.ops .record-count {
+  display: none;
+}
+@media (max-width: 700px) {
+  .ops .record-count {
+    display: block;
+    padding: 4px 14px;
+  }
+  .ops .sheet table,
+  .ops .sheet tbody,
+  .ops .sheet tr {
+    display: block;
+  }
+  .ops .sheet thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ops .sheet tr {
+    border-top: 1px solid #ded6db;
+    padding: 10px 14px;
+  }
+  .ops .sheet td {
+    display: block;
+    max-width: none;
+    border: none;
+    padding: 5px 0;
+    font-size: 14px;
+  }
+  .ops .sheet td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .ops .sheet td[data-label]::before {
+    content: attr(data-label);
+    color: #70636b;
+    font-size: 13px;
+  }
+  .ops .sheet td:empty {
+    display: none;
+  }
+}
 .ops td,
 .ops th {
   padding: 14px 16px;
@@ -218,11 +277,38 @@
     padding: 8px;
     white-space: nowrap;
   }
-  .ops nav small {
+  .ops nav small,
+  .ops nav button,
+  .ops nav a span,
+  .ops nav strong {
     display: none;
   }
-  .ops nav strong {
-    font-size: 20px;
+  .ops nav select {
+    display: block;
+    flex: 1;
+    color: #301c2a;
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .ops nav a {
+    margin: 0;
+    min-height: 44px;
+  }
+  .ops article button {
+    min-height: 42px;
+  }
+  .ops article {
+    padding: 16px;
+  }
+  .ops article > *,
+  .ops .filters > * {
+    max-width: 100%;
+  }
+  .ops .sheet {
+    padding: 0;
+  }
+  .ops article :is(input, textarea, select) {
+    font-size: 16px;
   }
   .ops .metrics {
     grid-template-columns: 1fr 1fr;
