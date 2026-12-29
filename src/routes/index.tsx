@@ -1,5 +1,7 @@
 import { canonical } from "@/lib/canonical";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { studio } from "@/lib/operations";
 import { Flower2, CalendarDays, MessageCircle, Wallet, ArrowUpRight, Check } from "lucide-react";
 import styles from "./-landing.module.css";
 import { useProfile } from "@/hooks/use-profile";
@@ -97,6 +99,12 @@ import {usePlanPrices} from "@/hooks/use-plan-prices"
 function Landing() {
   const prices=usePlanPrices()
   const { data: account } = useProfile();
+  const access = useQuery({
+    queryKey: ["studio-tools", account?.user.id],
+    enabled: !!account?.user,
+    queryFn: () => studio(),
+  });
+  if (account && access.data?.admin) return <Navigate to="/admin" replace />;
   const ready = account?.profile?.onboarded;
   const studioLink = account?.user ? (
     <Link className={styles.cta} to={ready ? "/dashboard" : "/onboarding"}>

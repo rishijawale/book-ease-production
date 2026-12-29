@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   RefreshCw,
@@ -89,6 +89,12 @@ function download(title: string, rows: string[][]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+async function signOutAdmin() {
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) return toast.error("Could not sign out. Please try again.");
+  window.location.replace("/auth");
+}
+
 function AdminPage() {
   const [page, setPage] = useState<Page>("Overview");
   const [scope, setScope] = useState("");
@@ -153,9 +159,9 @@ function AdminPage() {
           <button className="mt-5 rounded-lg border px-4 py-2" onClick={() => overview.refetch()}>
             Try again
           </button>
-          <Link className="mt-5 inline-block text-primary underline" to="/dashboard">
-            Return to studio
-          </Link>
+          <button className="ml-4 text-primary underline" onClick={signOutAdmin}>
+            Sign out
+          </button>
         </div>
       </main>
     );
@@ -684,9 +690,7 @@ function AdminPage() {
             {p === "Support" && open.length > 0 && <b>{open.length}</b>}
           </button>
         ))}
-        <Link to="/dashboard">
-          ← <span>Back to </span>Studio
-        </Link>
+        <button className="admin-sign-out" onClick={signOutAdmin}>Sign out</button>
       </nav>
       <article>
         <header>

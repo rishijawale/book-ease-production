@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { StudioTools } from "@/components/studio-tools";
+import { studio } from "@/lib/operations";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -18,15 +19,24 @@ export const Route = createFileRoute("/_authenticated")({
       Loading BookEase…
     </div>
   ),
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
-    return { user: data.user };
+    const { admin } = await studio();
+    const onAdmin = location.pathname.replace(/\/+$/, "") === "/admin";
+    if (admin && !onAdmin) throw redirect({ to: "/admin", replace: true });
+    if (!admin && onAdmin) throw redirect({ to: "/dashboard", replace: true });
+    return { user: data.user, admin };
   },
   component: AuthedShell,
 });
 
 function AuthedShell() {
+  const { admin } = Route.useRouteContext();
+  return admin ? <Outlet /> : <ArtistShell />;
+}
+
+function ArtistShell() {
   const { data, isLoading } = useProfile();
   const nav = useNavigate();
   const { pathname } = useLocation();
@@ -36,7 +46,6 @@ function AuthedShell() {
     }
   }, [isLoading, data, pathname, nav]);
   const { user } = Route.useRouteContext();
-  if (pathname === "/admin") return <Outlet />;
   return (
     <StudioTools id={user.id} settings={pathname === "/settings"}>
       <Outlet />

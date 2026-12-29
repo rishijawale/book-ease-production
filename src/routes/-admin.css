@@ -49,6 +49,11 @@
   margin-top: auto;
   gap: 4px;
 }
+.ops nav button.admin-sign-out {
+  display: inline-flex;
+  margin-top: auto;
+  min-height: 44px;
+}
 .ops nav select {
   display: none;
 }
