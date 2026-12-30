@@ -20,6 +20,8 @@ import { LegalLinks } from "@/components/legal-links";
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/components/legal-page";
 
 export const Route = createFileRoute("/")({
+  // Keep the public entry page and its styles in the initial bundle.
+  codeSplitGroupings: [],
   head: () => ({
     links: canonical("/"),
     meta: [
