@@ -1,8 +1,19 @@
+import { useState } from "react";
+import { usePlanPrices } from "@/hooks/use-plan-prices";
 import { canonical } from "@/lib/canonical";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { studio } from "@/lib/operations";
-import { Flower2, CalendarDays, MessageCircle, Wallet, ArrowUpRight, Check } from "lucide-react";
+import {
+  Flower2,
+  CalendarDays,
+  MessageCircle,
+  Wallet,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import styles from "./-landing.module.css";
 import { useProfile } from "@/hooks/use-profile";
 import { LegalLinks } from "@/components/legal-links";
@@ -55,49 +66,96 @@ const pricingPlans = [
     name: "Free",
     price: "₹0",
     cadence: "forever",
-    summary: "Keep your calendar and client list after your trial or subscription ends.",
     highlights: ["5 new bookings per month (IST)", "Appointment calendar", "Client directory"],
-  },
-  {
-    name: "2-Day Free Trial",
-    price: "₹0",
-    cadence: "2 days",
-    summary: "Included once with every new account. No card or mandate required.",
-    highlights: [
-      "Full Solo software access",
-      "Public booking page preview",
-      "Zero upfront commitment",
-    ],
   },
   {
     name: "Solo Monthly",
     price: "solo_monthly",
-    cadence: "per 30 days",
-    summary: "Full SaaS booking suite for independent makeup & mehendi artists.",
+    cadence: "every 30 days",
+    featured: true,
     highlights: [
       "Unlimited bookings",
       "Public booking page",
-      "Advance & balance ledger + WhatsApp reminders",
-      "CSV export · auto-renews every 30 days",
+      "Advance and balance tracking",
+      "WhatsApp reminders and CSV export",
     ],
-    featured: true,
   },
   {
     name: "Solo Yearly",
     price: "solo_yearly",
     cadence: "per year",
-    summary: "Everything in Solo Monthly with annual billing.",
-    highlights: [
-      "Unlimited bookings & public page",
-      "Advance ledger & WhatsApp reminders",
-      "CSV export · auto-renews yearly",
+    highlights: ["All Solo Monthly features", "One payment each year", "Annual auto-renewal"],
+  },
+];
+
+const diary = [
+  {
+    date: "Friday, 13 February",
+    bookings: [
+      ["9:00 am", "Mira Shah", "Engagement makeup", "₹2,000"],
+      ["3:30 pm", "Diya Roy", "Party makeup", "₹1,000"],
+    ],
+  },
+  {
+    date: "Saturday, 14 February",
+    bookings: [
+      ["6:30 am", "Ananya Rao", "Bridal makeup", "₹5,000"],
+      ["2:00 pm", "Isha Patel", "Bridal mehendi", "₹2,500"],
+    ],
+  },
+  {
+    date: "Sunday, 15 February",
+    bookings: [
+      ["8:00 am", "Aditi Jain", "Saree draping", "₹500"],
+      ["4:00 pm", "Zoya Khan", "Reception makeup", "₹3,000"],
     ],
   },
 ];
 
-import {usePlanPrices} from "@/hooks/use-plan-prices"
+function DiaryPreview() {
+  const [day, setDay] = useState(1);
+  const sample = diary[day];
+  return (
+    <figure className={styles.arch} aria-label="Interactive sample booking calendar">
+      <figcaption>Sample studio diary</figcaption>
+      <div className={styles.diary}>
+        <div className={styles.date}>
+          <button
+            type="button"
+            aria-label="Previous sample day"
+            onClick={() => setDay((day + diary.length - 1) % diary.length)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <strong aria-live="polite">{sample.date}</strong>
+          <button
+            type="button"
+            aria-label="Next sample day"
+            onClick={() => setDay((day + 1) % diary.length)}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+        {sample.bookings.map(([time, name, service, amount]) => (
+          <div className={styles.appointment} key={name}>
+            <span>{time}</span>
+            <div>
+              <strong>{name}</strong>
+              {service}
+              <small>
+                <Check size={14} aria-hidden />
+                {amount} advance recorded
+              </small>
+            </div>
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 function Landing() {
-  const prices=usePlanPrices()
+  const prices = usePlanPrices();
   const { data: account } = useProfile();
   const access = useQuery({
     queryKey: ["studio-tools", account?.user.id],
@@ -132,38 +190,21 @@ function Landing() {
       <main>
         <section className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>SaaS · Booking Management Software</p>
-            <h1>Booking software built for makeup &amp; mehendi artists.</h1>
+            <h1>One diary for every booking.</h1>
             <p>
-              BookEase is a cloud-based subscription software for independent makeup artists, bridal
-              stylists, and mehendi artists in India to manage appointments, clients, advance
-              records, and WhatsApp reminders.
+              BookEase helps makeup and mehendi artists in India organise appointments, track
+              advances and send WhatsApp reminders.
             </p>
             <div className={styles.actions}>
               {studioLink ?? (
                 <Link className={styles.cta} to="/auth" search={{ mode: "signup" }}>
-                  Start 2-day free trial <ArrowUpRight size={17} aria-hidden />
+                  Try free for 2 days <ArrowUpRight size={17} aria-hidden />
                 </Link>
               )}
-              <Link to="/pricing">View plans from ₹0</Link>
+              <Link to="/pricing">View plans</Link>
             </div>
           </div>
-          <figure className={styles.arch} aria-label="Sample software booking preview">
-            <div className={styles.invite}>
-              ✦ &nbsp; Saturday, 14 February &nbsp; ✦<div className={styles.name}>Ananya Rao</div>
-              Bridal makeup
-              <div className={styles.details}>
-                <b>6:30 am</b> Udaipur
-              </div>
-            </div>
-            <div className={styles.stamp}>
-              <Check size={15} aria-hidden />
-              ₹5,000 advance recorded
-            </div>
-            <figcaption className={styles.previewCaption}>
-              Sample booking
-            </figcaption>
-          </figure>
+          <DiaryPreview />
         </section>
         <section className={styles.features} aria-label="Software features">
           {features.map(({ icon: Icon, title, body }) => (
@@ -174,32 +215,13 @@ function Landing() {
             </div>
           ))}
         </section>
-        <section className={styles.aboutStrip} aria-label="About the software and customers">
-          <div>
-            <p className={styles.sectionEyebrow}>Single Line of Business</p>
-            <h2>What BookEase sells &amp; who it is for</h2>
-            <p>
-              BookEase is a <strong>B2B SaaS subscription software</strong> owned and operated by{" "}
-              <strong>Chirag Sanjay Gadiya</strong> (CreatesCreative). Our customers are independent
-              makeup artists, bridal stylists, and mehendi artists in India who subscribe to manage
-              their studio calendar and client records.
-            </p>
-          </div>
-          <div className={styles.scopeNote}>
-            <strong>Software only:</strong> BookEase does <em>not</em> sell makeup, mehendi, or
-            bridal services directly, and does <em>not</em> process end-customer booking payments on
-            behalf of artists. Payments on this website are exclusively for BookEase software
-            subscriptions.
-          </div>
-        </section>
         <section id="pricing" className={styles.pricing} aria-label="Subscription pricing">
           <div className={styles.pricingHeader}>
             <div>
-              <p className={styles.sectionEyebrow}>Transparent Pricing (INR)</p>
-              <h2>Subscription plans</h2>
+              <h2>Choose your plan</h2>
               <p>
-                Every new account starts with a 2-day free trial (₹0, no mandate required). Instant
-                digital access — no physical shipping.
+                Try Solo free for 2 days. No card or payment mandate required. Keep the Free plan if
+                you don’t subscribe.
               </p>
             </div>
             <Link className={styles.pricingLink} to="/pricing">
@@ -214,9 +236,17 @@ function Landing() {
               >
                 <h3>{plan.name}</h3>
                 <p className={styles.planPrice}>
-                  <strong>{plan.price.startsWith("solo_") ? prices.data?.[plan.price] ?? "See pricing" : plan.price}</strong> <span>{plan.cadence}</span>
+                  {plan.price === "₹0" || prices.data?.[plan.price] ? (
+                    <>
+                      <strong>{prices.data?.[plan.price] ?? plan.price}</strong>{" "}
+                      <span>{plan.cadence}</span>
+                    </>
+                  ) : prices.isError ? (
+                    <Link to="/pricing">Check current pricing</Link>
+                  ) : (
+                    <span role="status">Loading price…</span>
+                  )}
                 </p>
-                <p className={styles.planSummary}>{plan.summary}</p>
                 <ul>
                   {plan.highlights.map((item) => (
                     <li key={item}>
@@ -230,19 +260,30 @@ function Landing() {
           </div>
           <p className={styles.pricingFootnote}>
             All prices are listed in Indian Rupees (INR). Applicable taxes, if any, are shown before
-            checkout. Recurring subscription payments are processed securely by Cashfree. Read our{" "}
+            checkout. Paid plans renew automatically through Cashfree. Read our{" "}
             <Link to="/terms">Terms</Link>, <Link to="/refunds">Refunds &amp; Cancellations</Link>,
             and <Link to="/privacy">Privacy Policy</Link>.
           </p>
         </section>
+        <section className={styles.aboutStrip} aria-label="Business information">
+          <h2>About BookEase</h2>
+          <p>
+            BookEase is subscription software for independent makeup artists, bridal stylists and
+            mehendi artists, owned and operated by Chirag Sanjay Gadiya (CreatesCreative). Access is
+            digital and starts immediately. BookEase charges only for software subscriptions.
+            Artists provide their own services and collect payments directly from clients.
+          </p>
+        </section>
       </main>
       <footer>
-        <b>BookEase</b>
-        <span>
-          © {new Date().getFullYear()} BookEase · Owned &amp; operated by Chirag Sanjay Gadiya ·{" "}
-          <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a> ·{" "}
+        <div>
+          <b>BookEase</b>
+          <span>© {new Date().getFullYear()} Chirag Sanjay Gadiya</span>
+        </div>
+        <div>
+          <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a>
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-        </span>
+        </div>
         <LegalLinks />
       </footer>
     </div>
