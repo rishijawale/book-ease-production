@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Download } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +35,15 @@ export function InstallProvider({ children }: { children: ReactNode }) {
         standalone.matches || !!(navigator as Navigator & { standalone?: boolean }).standalone,
       );
     const connectivity = () => setOffline(!navigator.onLine);
+    const { data: auth } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT" && "serviceWorker" in navigator) {
+        void navigator.serviceWorker
+          .getRegistration()
+          .then((reg) => reg?.pushManager?.getSubscription())
+          .then((sub) => sub?.unsubscribe())
+          .catch(() => undefined);
+      }
+    });
     const ready = (event: Event) => {
       event.preventDefault();
       setPrompt(event as InstallEvent);
@@ -52,6 +62,7 @@ export function InstallProvider({ children }: { children: ReactNode }) {
     window.addEventListener("offline", connectivity);
     return () => {
       standalone.removeEventListener("change", sync);
+      auth.subscription.unsubscribe();
       window.removeEventListener("beforeinstallprompt", ready);
       window.removeEventListener("appinstalled", done);
       window.removeEventListener("online", connectivity);

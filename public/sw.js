@@ -1,4 +1,21 @@
 const cacheName = "bookease-offline-v1";
+self.addEventListener("push", (event) => {
+  const { kind, tag } = event.data?.json() ?? {};
+  const reminder = kind === 24 || kind === 2;
+  event.waitUntil(
+    self.registration.showNotification(reminder ? "Appointment reminder" : "New online booking", {
+      body: reminder
+        ? "Your appointment starts in about " + kind + " hours."
+        : "Open BookEase to review the request.",
+      icon: "/pwa-192x192.png",
+      tag,
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow("/bookings"));
+});
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
