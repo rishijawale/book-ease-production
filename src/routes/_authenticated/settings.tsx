@@ -1,3 +1,4 @@
+import { InstallButton } from "@/components/install-app";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -169,6 +170,7 @@ function SettingsPage() {
         </Card>
       </div>
 
+      <InstallButton />
       <BillingSettingsCard />
 
       <Card className="studio-paper settings-section mt-6 p-5 sm:p-7">

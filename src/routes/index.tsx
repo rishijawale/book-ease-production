@@ -1,3 +1,4 @@
+import { InstallButton } from "@/components/install-app";
 import { useState } from "react";
 import { usePlanPrices } from "@/hooks/use-plan-prices";
 import { canonical } from "@/lib/canonical";
@@ -205,6 +206,7 @@ function Landing() {
               )}
               <Link to="/pricing">View plans</Link>
             </div>
+            <InstallButton />
           </div>
           <DiaryPreview />
         </section>

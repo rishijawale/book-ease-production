@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Offline — BookEase</title>
+  <style>
+    body {
+      margin: 0;
+      display: grid;
+      min-height: 100dvh;
+      place-items: center;
+      text-align: center;
+      background: #fffaf5;
+      color: #42022b;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      padding: 24px;
+    }
+    img,
+    button {
+      border-radius: 18px;
+    }
+    button {
+      border: 0;
+      padding: 12px 24px;
+      background: #42022b;
+      color: white;
+      font: inherit;
+    }
+  </style>
+  <main>
+    <img src="/apple-touch-icon.png" width="80" height="80" alt="BookEase" />
+    <h1>You’re offline</h1>
+    <p>Reconnect to the internet to open BookEase.</p>
+    <button onclick="location.reload()">Try again</button>
+  </main>
+</html>

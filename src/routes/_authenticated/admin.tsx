@@ -1,3 +1,4 @@
+import { InstallButton } from "@/components/install-app";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -901,6 +902,7 @@ function AdminPage() {
             </form>
           </section>
         )}
+        {page === "Settings" && <InstallButton />}
         {page === "Settings" && x && (
           <section>
             <h2>Studio controls</h2>

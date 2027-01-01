@@ -16,7 +16,10 @@ export const Route = createFileRoute("/_authenticated")({
   pendingMs: 250,
   pendingComponent: () => (
     <div role="status" className="grid min-h-dvh place-items-center text-sm text-muted-foreground">
-      Loading BookEase…
+      <div className="grid justify-items-center gap-3">
+        <img src="/apple-touch-icon.png" alt="" width="72" height="72" className="rounded-2xl" />
+        Loading BookEase…
+      </div>
     </div>
   ),
   beforeLoad: async ({ location }) => {
